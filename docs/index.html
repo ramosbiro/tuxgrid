@@ -8,10 +8,12 @@
 <link rel="canonical" href="https://ramosbiro.github.io/tuxtiles/">
 <meta property="og:title" content="TuxTiles: snap layouts for KDE Plasma">
 <meta property="og:description" content="Drag a window to the top, pick a place, let go. Try it in the page.">
-<meta property="og:image" content="https://ramosbiro.github.io/tuxtiles/shots/2-painel.webp">
+<meta property="og:image" content="https://ramosbiro.github.io/tuxtiles/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ramosbiro.github.io/tuxtiles/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1b1f26">
+<meta name="theme-color" content="#04292e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fontes/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -30,7 +32,7 @@
     <h1 data-pt="Arraste ao topo. Escolha o lugar. Solte.">Drag it to the top. Pick a place. Let go.</h1>
     <div>
       <p data-pt="Divisões de tela para o KDE Plasma 6, com o mouse ou com o dedo. Nove formas de dividir a tela, e a janela vai <em>exatamente</em> para onde você soltou.">Snap layouts for KDE Plasma 6, with the mouse or with a finger. Nine ways to share the screen, and the window lands <em>exactly</em> where you let go.</p>
-      <p class="hint"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 10l6-6 6 6" fill="none" stroke="#3daee9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-pt="Experimente aqui: pegue uma janela pela barra de título e leve até o topo.">Try it here: grab a window by its title bar and take it to the top.</span></p>
+      <p class="hint"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 10l6-6 6 6" fill="none" stroke="#2fe3c2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-pt="Experimente aqui: pegue uma janela pela barra de título e leve até o topo.">Try it here: grab a window by its title bar and take it to the top.</span></p>
     </div>
   </div>
   <div id="desk" aria-label="A desktop where the windows can be snapped" data-pt-label="Uma área de trabalho onde as janelas encaixam">
@@ -84,7 +86,7 @@ ligado: true
 <section class="wrap two" id="install">
   <div>
     <h2 data-pt="Instalar">Install</h2>
-    <p class="lead" data-pt="O TuxTiles é um script do KWin, o gerenciador de janelas do KDE. Nada roda em segundo plano além dele.">TuxTiles is a KWin script, a plug-in of the window manager of KDE. Nothing else runs in the background.</p>
+    <p class="lead" data-pt="O TuxTiles é um script do KWin, o gerenciador de janelas do KDE: nenhum programa fica rodando à parte.">TuxTiles is a KWin script, a plug-in of the window manager of KDE: no other program stays running.</p>
     <ul class="need"><li>KDE Plasma 6</li><li>Wayland</li><li data-pt="Mouse, touchpad ou toque">Mouse, touchpad or touch</li></ul>
 <pre><span># <span data-pt="baixar e ligar">download and turn on</span></span>
 git clone https://github.com/ramosbiro/tuxtiles
@@ -97,7 +99,7 @@ cd tuxtiles
   </div>
   <div>
     <h2 data-pt="O que ainda não tem">Not there yet</h2>
-    <p class="lead" data-pt="Esta é a versão 0.1. Sem promessa: estes são os próximos passos.">This is version 0.1. No promises: these are the next steps.</p>
+    <p class="lead" data-pt="Esta é a versão 0.2. Sem promessa: estes são os próximos passos.">This is version 0.2. No promises: these are the next steps.</p>
     <ul class="later">
       <li data-pt="<b>Completar a tela.</b> Depois de encaixar uma janela, sugerir as outras para o espaço que sobrou."><b>Fill the rest.</b> After snapping a window, offer the others for the space that is left.</li>
       <li data-pt="<b>No botão de maximizar.</b> As divisões ao parar o ponteiro nele, e vizinhas que mudam de tamanho juntas."><b>On the maximize button.</b> The layouts when the pointer rests on it, and neighbors that resize together.</li>

@@ -11,7 +11,7 @@ Start dragging a window and a thin line appears at the top of the screen. Take t
 - **Mouse, touchpad or finger.** It works on a touch screen too.
 - **Back to its size.** Drag a snapped window out and it gets back the size it had before.
 - **Several monitors.** The panel opens on the monitor you are on, and the window snaps to that one.
-- **Light.** It is a KWin script: nothing else runs in the background.
+- **Light.** It is a KWin script: no other program stays running. Once a day a short check looks for a new version.
 
 ## Install
 
