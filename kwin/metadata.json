@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{"Name": "Leandro Ramos"}],
+        "Description": "Arraste a janela até o topo e solte no lugar desejado",
+        "Icon": "preferences-system-windows",
+        "Id": "tuxsnap",
+        "License": "GPL-3.0-or-later",
+        "Name": "TuxSnap",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
