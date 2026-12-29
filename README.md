@@ -24,7 +24,7 @@ cd tuxtiles
 ./instalar.sh desligar   # turns it off
 ```
 
-It updates itself: once a day it looks for a new version here. `./instalar.sh remover` uninstalls it.
+It updates itself: every hour it looks for a new version here. `./instalar.sh remover` uninstalls it.
 
 ## Not there yet
 

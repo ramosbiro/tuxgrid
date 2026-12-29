@@ -24,7 +24,7 @@ cd tuxtiles
 ./instalar.sh desligar   # desliga
 ```
 
-Ele se atualiza sozinho: uma vez por dia procura uma versão nova aqui. `./instalar.sh remover` desinstala.
+Ele se atualiza sozinho: de hora em hora procura uma versão nova aqui. `./instalar.sh remover` desinstala.
 
 ## O que ainda não tem
 

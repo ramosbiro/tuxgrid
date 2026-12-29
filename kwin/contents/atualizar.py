@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Confere se ha versao nova do TuxTiles no GitHub e instala. Chamado uma vez por dia pelo systemd do usuario."""
+"""Confere se ha versao nova do TuxTiles no GitHub e instala. Chamado de hora em hora pelo systemd do usuario."""
 import hashlib, io, json, os, shutil, subprocess, sys, tempfile, urllib.request, zipfile
 ONDE = os.environ.get('TUXTILES_VERSAO', 'https://ramosbiro.github.io/tuxtiles/versao.json')
 CASA = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'kwin/scripts/tuxtiles')

@@ -1,7 +1,7 @@
 # Roteiro do TuxTiles
 
 ## Feito
-- 0.2.0: ícone, atualização automática (`atualizar.py`, uma vez por dia), pacote `.kwinscript` (`empacotar.py`), nome novo, TuxTiles (era TuxSnap); o instalador retira o antigo.
+- 0.2.0: ícone, atualização automática (`atualizar.py`, de hora em hora), pacote `.kwinscript` (`empacotar.py`), nome novo, TuxTiles (era TuxSnap); o instalador retira o antigo.
 - 0.1.1: arrastar com o dedo. O KWin não informa ao script a posição do toque; o ponto segue o movimento da janela (meio da barra de título) e, com o painel aberto, anda 1,6 vez o que o dedo anda.
 - 0.1.0: KDE Plasma 6 (Wayland). Risco no topo, painel com 9 divisões, miniatura no cursor, destino aceso, encaixe, volta ao tamanho anterior, vários monitores.
 
