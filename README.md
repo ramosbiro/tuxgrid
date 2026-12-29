@@ -1,0 +1,47 @@
+<p align="center"><img src="docs/icon.svg" width="96" alt=""></p>
+<h1 align="center">TuxSnap</h1>
+<p align="center">Snap layouts for KDE Plasma: drag a window to the top, pick a place, let go.<br>
+<a href="https://ramosbiro.github.io/tuxsnap/">Website</a> · <a href="README.pt-BR.md">Português</a></p>
+
+![The panel of nine layouts, with one place lit and the window as a thumbnail under the pointer](docs/img/2-painel.png)
+
+Start dragging a window and a thin line appears at the top of the screen. Take the window near it and a panel with nine layouts comes down. The window shrinks to a thumbnail under the pointer, the place under it lights up, and a shadow shows where it will go. Let go, and it fills that place.
+
+- **Nine layouts.** Two columns, two thirds and one, one and two, quarters, three columns, a wide center, two rows, three rows and six parts.
+- **Mouse, touchpad or finger.** It works on a touch screen too.
+- **Back to its size.** Drag a snapped window out and it gets back the size it had before.
+- **Several monitors.** The panel opens on the monitor you are on, and the window snaps to that one.
+- **Light.** It is a KWin script: nothing else runs in the background.
+
+## Install
+
+You need **KDE Plasma 6 on Wayland**.
+
+```sh
+git clone https://github.com/ramosbiro/tuxsnap
+cd tuxsnap
+./instalar.sh            # installs and turns it on
+./instalar.sh desligar   # turns it off
+```
+
+To update, run `git pull` and `./instalar.sh` again.
+
+## Not there yet
+
+This is version 0.1. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
+
+- After snapping a window, offer the others for the space that is left.
+- The layouts on the maximize button, and neighbors that resize together.
+- Settings: turn it on and off and choose the layouts without a terminal.
+- Packages and automatic updates.
+- Other desktops: GNOME, X11, Hyprland and Sway.
+
+## How it is built
+
+- `nucleo/divisoes.json`: the layouts, as fractions of the usable area of the screen. Every desktop reads them from here; `gerar.sh` passes them on.
+- `kwin/`: the KWin script, in QML.
+- `testes/`: a simulated mouse and finger, for a test session of KWin.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). © Leandro Ramos.

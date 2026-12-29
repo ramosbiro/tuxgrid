@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TuxSnap: snap layouts for KDE Plasma</title>
+<meta name="description" content="Drag a window to the top of the screen, pick a place among nine layouts and let go. Snap layouts for KDE Plasma 6, with the mouse or with a finger. Free and open source.">
+<link rel="canonical" href="https://ramosbiro.github.io/tuxsnap/">
+<meta property="og:title" content="TuxSnap: snap layouts for KDE Plasma">
+<meta property="og:description" content="Drag a window to the top, pick a place, let go. Try it in the page.">
+<meta property="og:image" content="https://ramosbiro.github.io/tuxsnap/shots/2-painel.webp">
+<meta property="og:url" content="https://ramosbiro.github.io/tuxsnap/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1f26">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="top">
+<header class="wrap">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36">TuxSnap</a>
+  <nav>
+    <button class="lang" type="button" aria-label="Português">PT</button>
+    <a class="gh" href="https://github.com/ramosbiro/tuxsnap">GitHub</a>
+  </nav>
+</header>
+<div class="wrap">
+  <div class="pitch">
+    <h1 data-pt="Arraste ao topo. Escolha o lugar. Solte.">Drag it to the top. Pick a place. Let go.</h1>
+    <div>
+      <p data-pt="Divisões de tela para o KDE Plasma 6, com o mouse ou com o dedo. Nove formas de dividir a tela, e a janela vai <em>exatamente</em> para onde você soltou.">Snap layouts for KDE Plasma 6, with the mouse or with a finger. Nine ways to share the screen, and the window lands <em>exactly</em> where you let go.</p>
+      <p class="hint"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 10l6-6 6 6" fill="none" stroke="#3daee9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-pt="Experimente aqui: pegue uma janela pela barra de título e leve até o topo.">Try it here: grab a window by its title bar and take it to the top.</span></p>
+    </div>
+  </div>
+  <div id="desk" aria-label="A desktop where the windows can be snapped" data-pt-label="Uma área de trabalho onde as janelas encaixam">
+    <div class="win" id="w1" style="left:30%;top:22%;width:40%;height:54%">
+      <div class="bar">notes.md</div>
+      <div class="body" data-pt="# Notas
+
+Duas janelas, uma tela.
+
+- Arraste uma janela ao topo
+- Escolha um lugar
+- Solte"># Notes
+
+Two windows, one screen.
+
+- Drag a window to the top
+- Pick a place
+- Let go</div>
+    </div>
+    <div class="win term" id="w2" style="left:8%;top:40%;width:34%;height:40%">
+      <div class="bar">Terminal</div>
+      <div class="body"><b>~</b> $ ./instalar.sh
+ligado: true
+<b>~</b> $ </div>
+    </div>
+    <div class="ghost"></div>
+    <div class="line"></div>
+    <div class="panel" aria-hidden="true"></div>
+    <div class="taskbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+</div>
+
+<main>
+<section class="wrap" id="how">
+  <h2 data-pt="Como funciona">How it works</h2>
+  <p class="lead" data-pt="Imagens do KDE Plasma de verdade, com o TuxSnap ligado.">Real KDE Plasma, with TuxSnap on.</p>
+  <ol class="steps">
+    <li><img src="shots/1-risco.webp" width="1600" height="900" loading="lazy" alt="A thin line appears at the top of the screen while a window is dragged" data-pt-alt="Um risco aparece no topo da tela enquanto a janela é arrastada"><b data-pt="Um risco no topo">A line at the top</b><span data-pt="Comece a arrastar qualquer janela: um risco discreto aparece no alto da tela, para mostrar onde ir.">Start dragging any window: a quiet line shows up at the top of the screen, to show where to go.</span></li>
+    <li><img src="shots/2-painel.webp" width="1600" height="900" loading="lazy" alt="The panel of nine layouts, with one place lit and the window as a thumbnail under the pointer" data-pt-alt="O painel com nove divisões, um lugar aceso e a janela em miniatura sob o ponteiro"><b data-pt="O painel desce">The panel comes down</b><span data-pt="Perto do risco, descem as nove divisões. A janela vira miniatura e o lugar sob o ponteiro acende, com a sombra de onde ela vai ficar.">Near the line, the nine layouts come down. The window turns into a thumbnail, and the place under the pointer lights up, with a shadow of where it will go.</span></li>
+    <li><img src="shots/3-encaixada.webp" width="1600" height="900" loading="lazy" alt="The window fills the place that was chosen" data-pt-alt="A janela ocupa o lugar escolhido"><b data-pt="Encaixada">Snapped</b><span data-pt="Soltou, ela ocupa o lugar. Arraste para fora e ela volta ao tamanho que tinha antes.">Let go and it takes the place. Drag it out and it gets back the size it had before.</span></li>
+  </ol>
+</section>
+
+<section id="layouts"><div class="wrap">
+  <div><h2 data-pt="Nove formas de dividir">Nine ways to share the screen</h2>
+  <p class="lead" data-pt="Metades, terços, quartos, um centro largo para ler e seis partes para quem tem monitor grande. Toque num lugar e a janela de cima vai para lá.">Halves, thirds, quarters, a wide center for reading, and six parts for big monitors. Touch a place and the window on top goes there.</p></div>
+  <div class="grid" id="picks"></div>
+</div></section>
+
+<section class="wrap two" id="install">
+  <div>
+    <h2 data-pt="Instalar">Install</h2>
+    <p class="lead" data-pt="O TuxSnap é um script do KWin, o gerenciador de janelas do KDE. Nada roda em segundo plano além dele.">TuxSnap is a KWin script, a plug-in of the window manager of KDE. Nothing else runs in the background.</p>
+    <ul class="need"><li>KDE Plasma 6</li><li>Wayland</li><li data-pt="Mouse, touchpad ou toque">Mouse, touchpad or touch</li></ul>
+<pre><span># <span data-pt="baixar e ligar">download and turn on</span></span>
+git clone https://github.com/ramosbiro/tuxsnap
+cd tuxsnap
+./instalar.sh
+
+<span># <span data-pt="desligar">turn off</span></span>
+./instalar.sh desligar</pre>
+    <p class="lead" data-pt="Para atualizar, rode git pull e ./instalar.sh de novo.">To update, run git pull and ./instalar.sh again.</p>
+  </div>
+  <div>
+    <h2 data-pt="O que ainda não tem">Not there yet</h2>
+    <p class="lead" data-pt="Esta é a versão 0.1. Sem promessa: estes são os próximos passos.">This is version 0.1. No promises: these are the next steps.</p>
+    <ul class="later">
+      <li data-pt="<b>Completar a tela.</b> Depois de encaixar uma janela, sugerir as outras para o espaço que sobrou."><b>Fill the rest.</b> After snapping a window, offer the others for the space that is left.</li>
+      <li data-pt="<b>No botão de maximizar.</b> As divisões ao parar o ponteiro nele, e vizinhas que mudam de tamanho juntas."><b>On the maximize button.</b> The layouts when the pointer rests on it, and neighbors that resize together.</li>
+      <li data-pt="<b>Configurações.</b> Ligar, desligar e escolher as divisões sem terminal."><b>Settings.</b> Turn it on and off and choose the layouts without a terminal.</li>
+      <li data-pt="<b>Pacotes e atualização automática.</b>"><b>Packages and automatic updates.</b></li>
+      <li data-pt="<b>Outros desktops.</b> GNOME, X11, Hyprland e Sway. As divisões já ficam num arquivo comum a todos."><b>Other desktops.</b> GNOME, X11, Hyprland and Sway. The layouts already live in one file that all of them will share.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p data-pt="TuxSnap é software livre, GPL-3.0 ou posterior. Feito por <a href='https://ramosbiro.github.io/'>Leandro Ramos</a>.">TuxSnap is free software, GPL-3.0 or later. Made by <a href="https://ramosbiro.github.io/">Leandro Ramos</a>.</p>
+</div></footer>
+<script src="snap.js"></script>
+</body>
+</html>

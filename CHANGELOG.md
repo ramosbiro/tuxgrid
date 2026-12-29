@@ -1,0 +1,18 @@
+# Changelog
+
+This project follows [semantic versioning](https://semver.org).
+
+## 0.1.1 (2026-12-29)
+
+- **Works with a finger.** KWin does not tell scripts where a touch is, so the point follows the window itself (the middle of its title bar); with the panel open it moves 1.6 times what the finger moves, to reach both ends.
+- The installer no longer needs `qdbus`: it talks to KWin through `busctl`.
+
+## 0.1.0 (2026-12-29)
+
+First version, for KDE Plasma 6 on Wayland.
+
+- Drag a window and a line shows up at the top of the screen. Near it, a panel with nine layouts comes down.
+- The window turns into a thumbnail under the pointer, the place under it lights up and a shadow shows where the window will go. Let go and it snaps there.
+- Drag a snapped window out and it gets back the size it had before.
+- Several monitors: the panel opens on the monitor under the pointer.
+- The layouts live in `nucleo/divisoes.json`, one file for every desktop to come.
