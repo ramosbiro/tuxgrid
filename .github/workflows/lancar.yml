@@ -1,0 +1,22 @@
+# Subiu para a main com um numero de versao novo em kwin/metadata.json: sai a release, com o pacote que os instalados baixam
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python3 -c "import json; print(json.load(open('kwin/metadata.json'))['KPlugin']['Version'])")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already out"; exit 0; fi
+          python3 empacotar.py
+          git diff --exit-code -- docs/versao.json kwin || { echo "run ./empacotar.py and commit docs/versao.json"; exit 1; }
+          awk -v v="$v" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > /tmp/notes.md
+          gh release create "v$v" "dist/tuxtiles-$v.kwinscript" --target "$GITHUB_SHA" --title "TuxTiles $v" --notes-file /tmp/notes.md

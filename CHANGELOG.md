@@ -2,11 +2,16 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.2.1 (2026-12-29)
+
+- Looks for a new version **every hour** instead of once a day.
+- The updater now comes inside the package, so it gets updated too.
+
 ## 0.2.0 (2026-12-29)
 
 - **New name: TuxTiles** (it was TuxSnap while in development). The installer takes the old one away.
 - **New icon:** windows laid out as the letter T.
-- **Updates itself.** Every hour it looks for a new version on GitHub, checks the file (SHA-256) and installs it.
+- **Updates itself.** Once a day it looks for a new version on GitHub, checks the file (SHA-256) and installs it.
 - A `.kwinscript` package, made by `empacotar.py`; `./instalar.sh remover` uninstalls.
 
 ## 0.1.1 (2026-12-29)

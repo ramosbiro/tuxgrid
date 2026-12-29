@@ -12,7 +12,8 @@ def main():
     try: nova = json.loads(baixa(ONDE))
     except (OSError, ValueError) as e: return f'sem resposta: {e}'
     if numero(nova['versao']) <= numero(tem): return f'em dia ({tem})'
-    dados = baixa(nova['url'])
+    try: dados = baixa(nova['url'])
+    except OSError as e: return f'a {nova["versao"]} ainda nao pode ser baixada: {e}'
     if hashlib.sha256(dados).hexdigest() != nova['sha256']: sys.exit('o arquivo baixado nao confere; nada mudou')
     novo = tempfile.mkdtemp(dir=os.path.dirname(CASA), prefix='.tuxtiles-')
     with zipfile.ZipFile(io.BytesIO(dados)) as z: z.extractall(novo)

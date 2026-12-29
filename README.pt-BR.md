@@ -11,7 +11,7 @@ Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a jan
 - **Mouse, touchpad ou dedo.** Funciona também em tela de toque.
 - **Volta ao tamanho.** Arraste uma janela encaixada para fora e ela volta ao tamanho que tinha.
 - **Vários monitores.** O painel abre no monitor em que você está, e a janela encaixa nele.
-- **Leve.** É um script do KWin: nenhum programa fica rodando à parte. Uma vez por dia, uma conferência rápida procura versão nova.
+- **Leve.** É um script do KWin: nenhum programa fica rodando à parte. De hora em hora, uma conferência rápida procura versão nova.
 
 ## Instalar
 
