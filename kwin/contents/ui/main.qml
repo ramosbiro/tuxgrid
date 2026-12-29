@@ -14,6 +14,11 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     property rect tela: Qt.rect(0, 0, 0, 0)
     property rect util: Qt.rect(0, 0, 0, 0)
     property point cursor: Qt.point(0, 0)   // dentro da tela
+    // com o dedo o KWin nao diz onde ele esta (cursorPos fica parado): vale o movimento da propria janela
+    property bool toque: false
+    property point inicio: Qt.point(0, 0)   // cursor ao comecar
+    property point origem: Qt.point(0, 0)   // canto da janela ao comecar
+    property real passoX: 0
     property var tamanhos: ({})        // o tamanho que cada janela tinha antes de encaixar
     readonly property bool miniatura: aberto && janela !== null
 
@@ -27,18 +32,26 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     function comecou(w) {
         if (!w.move || !serve(w)) return;
-        janela = w; opacidadeAntes = w.opacity; aberto = false; divisao = celula = -1;
+        janela = w; opacidadeAntes = w.opacity; aberto = false; divisao = celula = -1; toque = false;
+        inicio = Qt.point(KWin.Workspace.cursorPos.x, KWin.Workspace.cursorPos.y); origem = Qt.point(w.frameGeometry.x, w.frameGeometry.y);
         segue();
     }
     function segue() {
         if (!janela) return;
-        const p = KWin.Workspace.cursorPos, saida = KWin.Workspace.screenAt(p) || janela.output, g = saida.geometry;
+        const p = KWin.Workspace.cursorPos, f = janela.frameGeometry, mexeu = p.x !== inicio.x || p.y !== inicio.y;
+        toque = !mexeu && (toque || Math.abs(f.x - origem.x) + Math.abs(f.y - origem.y) > 3);
+        const saida = (!toque && KWin.Workspace.screenAt(p)) || janela.output, g = saida.geometry;
         if (g.x !== tela.x || g.y !== tela.y || g.width !== tela.width || g.height !== tela.height) tela = Qt.rect(g.x, g.y, g.width, g.height);
         const u = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, saida, KWin.Workspace.currentDesktop);
         util = Qt.rect(u.x, u.y, u.width, u.height);
-        cursor = Qt.point(p.x - g.x, p.y - g.y);
+        if (toque) { // o ponto e o meio da barra de titulo; com o painel aberto ele anda mais que o dedo, para alcancar as pontas
+            const meioX = f.x + f.width / 2 - g.x, borda = painel.x + 14;
+            const x = aberto ? cursor.x + (meioX - passoX) * 1.6 : meioX;
+            cursor = Qt.point(aberto ? Math.max(borda, Math.min(tela.width - borda, x)) : x, f.y - g.y + 16);
+            passoX = meioX;
+        } else cursor = Qt.point(p.x - g.x, p.y - g.y);
         const meio = Math.abs(cursor.x - tela.width / 2), folga = aberto ? 60 : 0;
-        aberto = cursor.y < painel.topo + painel.height * (aberto ? 1 : .6) + folga && meio < painel.width / 2 + 40 + folga;
+        aberto = (mexeu || toque) && cursor.y < painel.topo + painel.height * (aberto ? 1 : .6) + folga && meio < painel.width / 2 + 40 + folga;
         let d = -1, c = -1;
         if (aberto) {
             for (let i = 0; i < desenhos.count && d < 0; i++) {
@@ -53,7 +66,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
     function terminou(w) {
         if (w !== janela) return;
-        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id];
+        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque;
         larga();
         if (escolheu) {
             if (!antes) tamanhos[id] = inicial || { w: w.frameGeometry.width, h: w.frameGeometry.height };
@@ -63,8 +76,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             delete tamanhos[id];
             const g = w.frameGeometry;
             if (!w.tile && w.maximizeMode === 0) {
-                const p = KWin.Workspace.cursorPos, parte = (p.x - g.x) / Math.max(1, g.width);
-                w.frameGeometry = Qt.rect(Math.round(p.x - parte * antes.w), g.y, antes.w, antes.h);
+                const p = KWin.Workspace.cursorPos, parte = dedo ? .5 : (p.x - g.x) / Math.max(1, g.width);
+                w.frameGeometry = Qt.rect(Math.round((dedo ? g.x + g.width / 2 : p.x) - parte * antes.w), g.y, antes.w, antes.h);
             }
         }
     }
