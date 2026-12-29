@@ -1,4 +1,4 @@
-// TuxSnap in the page: the same nine layouts and the same gesture as the KWin script
+// TuxTiles in the page: the same nine layouts and the same gesture as the KWin script
 const LAYOUTS = [
   {id: "2-colunas", c: [[0,0,.5,1],[.5,0,.5,1]], en: "Two columns", pt: "Duas colunas"},
   {id: "2-colunas-larga", c: [[0,0,2/3,1],[2/3,0,1/3,1]], en: "Two thirds and one", pt: "Dois terços e um"},

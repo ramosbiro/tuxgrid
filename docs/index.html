@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TuxSnap: snap layouts for KDE Plasma</title>
+<title>TuxTiles: snap layouts for KDE Plasma</title>
 <meta name="description" content="Drag a window to the top of the screen, pick a place among nine layouts and let go. Snap layouts for KDE Plasma 6, with the mouse or with a finger. Free and open source.">
-<link rel="canonical" href="https://ramosbiro.github.io/tuxsnap/">
-<meta property="og:title" content="TuxSnap: snap layouts for KDE Plasma">
+<link rel="canonical" href="https://ramosbiro.github.io/tuxtiles/">
+<meta property="og:title" content="TuxTiles: snap layouts for KDE Plasma">
 <meta property="og:description" content="Drag a window to the top, pick a place, let go. Try it in the page.">
-<meta property="og:image" content="https://ramosbiro.github.io/tuxsnap/shots/2-painel.webp">
-<meta property="og:url" content="https://ramosbiro.github.io/tuxsnap/">
+<meta property="og:image" content="https://ramosbiro.github.io/tuxtiles/shots/2-painel.webp">
+<meta property="og:url" content="https://ramosbiro.github.io/tuxtiles/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1f26">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -19,10 +19,10 @@
 <body>
 <div id="top">
 <header class="wrap">
-  <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36">TuxSnap</a>
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="36" height="36">TuxTiles</a>
   <nav>
     <button class="lang" type="button" aria-label="Português">PT</button>
-    <a class="gh" href="https://github.com/ramosbiro/tuxsnap">GitHub</a>
+    <a class="gh" href="https://github.com/ramosbiro/tuxtiles">GitHub</a>
   </nav>
 </header>
 <div class="wrap">
@@ -67,7 +67,7 @@ ligado: true
 <main>
 <section class="wrap" id="how">
   <h2 data-pt="Como funciona">How it works</h2>
-  <p class="lead" data-pt="Imagens do KDE Plasma de verdade, com o TuxSnap ligado.">Real KDE Plasma, with TuxSnap on.</p>
+  <p class="lead" data-pt="Imagens do KDE Plasma de verdade, com o TuxTiles ligado.">Real KDE Plasma, with TuxTiles on.</p>
   <ol class="steps">
     <li><img src="shots/1-risco.webp" width="1600" height="900" loading="lazy" alt="A thin line appears at the top of the screen while a window is dragged" data-pt-alt="Um risco aparece no topo da tela enquanto a janela é arrastada"><b data-pt="Um risco no topo">A line at the top</b><span data-pt="Comece a arrastar qualquer janela: um risco discreto aparece no alto da tela, para mostrar onde ir.">Start dragging any window: a quiet line shows up at the top of the screen, to show where to go.</span></li>
     <li><img src="shots/2-painel.webp" width="1600" height="900" loading="lazy" alt="The panel of nine layouts, with one place lit and the window as a thumbnail under the pointer" data-pt-alt="O painel com nove divisões, um lugar aceso e a janela em miniatura sob o ponteiro"><b data-pt="O painel desce">The panel comes down</b><span data-pt="Perto do risco, descem as nove divisões. A janela vira miniatura e o lugar sob o ponteiro acende, com a sombra de onde ela vai ficar.">Near the line, the nine layouts come down. The window turns into a thumbnail, and the place under the pointer lights up, with a shadow of where it will go.</span></li>
@@ -84,16 +84,16 @@ ligado: true
 <section class="wrap two" id="install">
   <div>
     <h2 data-pt="Instalar">Install</h2>
-    <p class="lead" data-pt="O TuxSnap é um script do KWin, o gerenciador de janelas do KDE. Nada roda em segundo plano além dele.">TuxSnap is a KWin script, a plug-in of the window manager of KDE. Nothing else runs in the background.</p>
+    <p class="lead" data-pt="O TuxTiles é um script do KWin, o gerenciador de janelas do KDE. Nada roda em segundo plano além dele.">TuxTiles is a KWin script, a plug-in of the window manager of KDE. Nothing else runs in the background.</p>
     <ul class="need"><li>KDE Plasma 6</li><li>Wayland</li><li data-pt="Mouse, touchpad ou toque">Mouse, touchpad or touch</li></ul>
 <pre><span># <span data-pt="baixar e ligar">download and turn on</span></span>
-git clone https://github.com/ramosbiro/tuxsnap
-cd tuxsnap
+git clone https://github.com/ramosbiro/tuxtiles
+cd tuxtiles
 ./instalar.sh
 
 <span># <span data-pt="desligar">turn off</span></span>
 ./instalar.sh desligar</pre>
-    <p class="lead" data-pt="Para atualizar, rode git pull e ./instalar.sh de novo.">To update, run git pull and ./instalar.sh again.</p>
+    <p class="lead" data-pt="Ele se atualiza sozinho: uma vez por dia procura uma versão nova.">It updates itself: once a day it looks for a new version.</p>
   </div>
   <div>
     <h2 data-pt="O que ainda não tem">Not there yet</h2>
@@ -102,7 +102,7 @@ cd tuxsnap
       <li data-pt="<b>Completar a tela.</b> Depois de encaixar uma janela, sugerir as outras para o espaço que sobrou."><b>Fill the rest.</b> After snapping a window, offer the others for the space that is left.</li>
       <li data-pt="<b>No botão de maximizar.</b> As divisões ao parar o ponteiro nele, e vizinhas que mudam de tamanho juntas."><b>On the maximize button.</b> The layouts when the pointer rests on it, and neighbors that resize together.</li>
       <li data-pt="<b>Configurações.</b> Ligar, desligar e escolher as divisões sem terminal."><b>Settings.</b> Turn it on and off and choose the layouts without a terminal.</li>
-      <li data-pt="<b>Pacotes e atualização automática.</b>"><b>Packages and automatic updates.</b></li>
+      <li data-pt="<b>Pacotes rpm, deb e Arch.</b>"><b>Packages for rpm, deb and Arch.</b></li>
       <li data-pt="<b>Outros desktops.</b> GNOME, X11, Hyprland e Sway. As divisões já ficam num arquivo comum a todos."><b>Other desktops.</b> GNOME, X11, Hyprland and Sway. The layouts already live in one file that all of them will share.</li>
     </ul>
   </div>
@@ -110,8 +110,8 @@ cd tuxsnap
 </main>
 
 <footer><div class="wrap">
-  <p data-pt="TuxSnap é software livre, GPL-3.0 ou posterior. Feito por <a href='https://ramosbiro.github.io/'>Leandro Ramos</a>.">TuxSnap is free software, GPL-3.0 or later. Made by <a href="https://ramosbiro.github.io/">Leandro Ramos</a>.</p>
+  <p data-pt="TuxTiles é software livre, GPL-3.0 ou posterior. Feito por <a href='https://ramosbiro.github.io/'>Leandro Ramos</a>.">TuxTiles is free software, GPL-3.0 or later. Made by <a href="https://ramosbiro.github.io/">Leandro Ramos</a>.</p>
 </div></footer>
-<script src="snap.js"></script>
+<script src="desk.js"></script>
 </body>
 </html>

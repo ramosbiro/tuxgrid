@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/icon.svg" width="96" alt=""></p>
-<h1 align="center">TuxSnap</h1>
+<h1 align="center">TuxTiles</h1>
 <p align="center">Divisões de tela para o KDE Plasma: arraste a janela ao topo, escolha o lugar, solte.<br>
-<a href="https://ramosbiro.github.io/tuxsnap/">Site</a> · <a href="README.md">English</a></p>
+<a href="https://ramosbiro.github.io/tuxtiles/">Site</a> · <a href="README.md">English</a></p>
 
 ![O painel com nove divisões, um lugar aceso e a janela em miniatura sob o ponteiro](docs/img/2-painel.png)
 
@@ -18,22 +18,22 @@ Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a jan
 Precisa do **KDE Plasma 6 no Wayland**.
 
 ```sh
-git clone https://github.com/ramosbiro/tuxsnap
-cd tuxsnap
+git clone https://github.com/ramosbiro/tuxtiles
+cd tuxtiles
 ./instalar.sh            # instala e liga
 ./instalar.sh desligar   # desliga
 ```
 
-Para atualizar, rode `git pull` e `./instalar.sh` de novo.
+Ele se atualiza sozinho: uma vez por dia procura uma versão nova aqui. `./instalar.sh remover` desinstala.
 
 ## O que ainda não tem
 
-Esta é a versão 0.1. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
+Esta é a versão 0.2. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
 
 - Depois de encaixar uma janela, sugerir as outras para o espaço que sobrou.
 - As divisões no botão de maximizar, e vizinhas que mudam de tamanho juntas.
 - Configurações: ligar, desligar e escolher as divisões sem terminal.
-- Pacotes e atualização automática.
+- Pacotes rpm, deb e Arch.
 - Outros desktops: GNOME, X11, Hyprland e Sway.
 
 ## Como é feito

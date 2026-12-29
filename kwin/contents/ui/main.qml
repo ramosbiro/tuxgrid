@@ -1,4 +1,4 @@
-// TuxSnap no KWin: um risco no topo ao arrastar; perto dele desce o painel das divisoes; soltou na celula, a janela vai para la.
+// TuxTiles no KWin: um risco no topo ao arrastar; perto dele desce o painel das divisoes; soltou na celula, a janela vai para la.
 import QtQuick
 import QtQuick.Window
 import org.kde.kwin as KWin
@@ -107,7 +107,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     property Window camada: Window {
         id: folha
-        title: "TuxSnap"
+        title: "TuxTiles"
         visible: raiz.janela !== null && raiz.tela.width > 0
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
         color: "transparent"

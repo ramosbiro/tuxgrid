@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/icon.svg" width="96" alt=""></p>
-<h1 align="center">TuxSnap</h1>
+<h1 align="center">TuxTiles</h1>
 <p align="center">Snap layouts for KDE Plasma: drag a window to the top, pick a place, let go.<br>
-<a href="https://ramosbiro.github.io/tuxsnap/">Website</a> · <a href="README.pt-BR.md">Português</a></p>
+<a href="https://ramosbiro.github.io/tuxtiles/">Website</a> · <a href="README.pt-BR.md">Português</a></p>
 
 ![The panel of nine layouts, with one place lit and the window as a thumbnail under the pointer](docs/img/2-painel.png)
 
@@ -18,22 +18,22 @@ Start dragging a window and a thin line appears at the top of the screen. Take t
 You need **KDE Plasma 6 on Wayland**.
 
 ```sh
-git clone https://github.com/ramosbiro/tuxsnap
-cd tuxsnap
+git clone https://github.com/ramosbiro/tuxtiles
+cd tuxtiles
 ./instalar.sh            # installs and turns it on
 ./instalar.sh desligar   # turns it off
 ```
 
-To update, run `git pull` and `./instalar.sh` again.
+It updates itself: once a day it looks for a new version here. `./instalar.sh remover` uninstalls it.
 
 ## Not there yet
 
-This is version 0.1. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
+This is version 0.2. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
 
 - After snapping a window, offer the others for the space that is left.
 - The layouts on the maximize button, and neighbors that resize together.
 - Settings: turn it on and off and choose the layouts without a terminal.
-- Packages and automatic updates.
+- Packages for rpm, deb and Arch.
 - Other desktops: GNOME, X11, Hyprland and Sway.
 
 ## How it is built

@@ -2,6 +2,13 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.2.0 (2026-12-29)
+
+- **New name: TuxTiles** (it was TuxSnap while in development). The installer takes the old one away.
+- **New icon:** windows laid out as the letter T.
+- **Updates itself.** Once a day it looks for a new version on GitHub, checks the file (SHA-256) and installs it.
+- A `.kwinscript` package, made by `empacotar.py`; `./instalar.sh remover` uninstalls.
+
 ## 0.1.1 (2026-12-29)
 
 - **Works with a finger.** KWin does not tell scripts where a touch is, so the point follows the window itself (the middle of its title bar); with the panel open it moves 1.6 times what the finger moves, to reach both ends.

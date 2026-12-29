@@ -2,12 +2,13 @@
     "KPackageStructure": "KWin/Script",
     "KPlugin": {
         "Authors": [{"Name": "Leandro Ramos"}],
-        "Description": "Arraste a janela até o topo e solte no lugar desejado",
-        "Icon": "preferences-system-windows",
-        "Id": "tuxsnap",
+        "Description": "Drag a window to the top and drop it where you want it",
+        "Description[pt_BR]": "Arraste a janela até o topo e solte no lugar desejado",
+        "Icon": "io.github.ramosbiro.TuxTiles",
+        "Id": "tuxtiles",
         "License": "GPL-3.0-or-later",
-        "Name": "TuxSnap",
-        "Version": "0.1.1"
+        "Name": "TuxTiles",
+        "Version": "0.2.0"
     },
     "X-Plasma-API": "declarativescript",
     "X-Plasma-MainScript": "ui/main.qml"
