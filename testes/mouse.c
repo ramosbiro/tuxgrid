@@ -1,4 +1,4 @@
-// Mouse de mentira para a sessao de teste: "m x y" move, "r" clica com o direito, "d" aperta, "u" solta, "t x y" encosta o dedo, "v x y" arrasta o dedo, "l" levanta, "s ms" espera
+// Mouse de mentira para a sessao de teste: "m x y" move, "r" clica com o direito, "d" aperta, "u" solta, "t x y" encosta o dedo, "v x y" arrasta o dedo, "l" levanta, "k n" aperta e solta a tecla n (1 = Esc), "s ms" espera
 #include "fake.h"
 #include <stdio.h>
 #include <string.h>
@@ -22,6 +22,7 @@ int main(void) {
             if (*c == 't') org_kde_kwin_fake_input_touch_down(f, 0, p, q); else org_kde_kwin_fake_input_touch_motion(f, 0, p, q);
             org_kde_kwin_fake_input_touch_frame(f);
         } else if (*c == 'l') { org_kde_kwin_fake_input_touch_up(f, 0); org_kde_kwin_fake_input_touch_frame(f); }
+        else if (*c == 'k') { scanf("%lf", &a); org_kde_kwin_fake_input_keyboard_key(f, a, 1); wl_display_roundtrip(w); usleep(60000); org_kde_kwin_fake_input_keyboard_key(f, a, 0); }
         else if (*c == 's') { scanf("%lf", &a); wl_display_roundtrip(w); usleep(a * 1000); }
         wl_display_roundtrip(w);
     }

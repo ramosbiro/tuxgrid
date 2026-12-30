@@ -8,6 +8,7 @@ This project follows [semantic versioning](https://semver.org).
 - **Fills what is left.** With the left window at 60%, the next one snapped on the right takes the remaining 40%.
 - **Five more layouts:** one third and two, two and one, wide sides with a narrow center, two over one and one over two. The panel is a little more compact.
 - **Mixing layouts works.** Snap a window from another layout and the ones already there shrink to make room, instead of ending up underneath.
+- **Fills the layout with you.** After you drop a window, each place left shows your other windows as thumbnails. Click one and it goes there, then the next place opens, until the layout is full. The X, or a click on the empty part, stops it.
 - An edge dropped close to the line of a neighbour sticks to it.
 - An update now takes effect right away, without signing out (from this version on).
 
