@@ -90,7 +90,10 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                     membros.push({ j: resto[k], fim: lado }); resto.splice(k, 1);
                 }
             }
-            if (!membros.some(m => m.fim !== fim)) continue; // ninguem do outro lado: a janela muda sozinha
+            // vale quem esta do outro lado da linha ou ao lado, na mesma linha; a que so esta por tras da janela nao conta
+            const meu = pontas(eu.g, 1 - eixo);
+            if (!membros.some(m => { const q = pontas(m.j.g, 1 - eixo); return m.fim !== fim || q[0] >= meu[1] - encosto || q[1] <= meu[0] + encosto; })) continue;
+            if (sozinha(x0, eixo, membros, resto, pontas(u, 1 - eixo))) continue;
             let min = b[0], max = b[1];
             for (const m of membros) {
                 const p = pontas(m.j.g, eixo), menor = Math.max(eixo ? 80 : 120, eixo ? m.j.w.minSize.height : m.j.w.minSize.width);
@@ -99,6 +102,19 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             lados[nome] = { eixo: eixo, fim: fim, x0: x0, min: min, max: max, membros: membros.slice(1) }; algum = true;
         }
         if (algum) puxada = { w: w, g: eu.g, alvo: eu.g, lados: lados };
+    }
+    // pegou perto da ponta da linha: muda so esta janela. No resto da linha, todas juntas
+    function sozinha(x0, eixo, membros, resto, tela) {
+        const c = KWin.Workspace.cursorPos, longe = eixo ? c.y : c.x, onde = eixo ? c.x : c.y;
+        if (Math.abs(longe - x0) > 40) return false; // com o dedo o cursor esta em outro lugar: juntas
+        let a = Infinity, b = -Infinity;
+        for (const m of membros) { const q = pontas(m.j.g, 1 - eixo); a = Math.min(a, q[0]); b = Math.max(b, q[1]); }
+        const zona = Math.max(40, Math.min(140, (b - a) * .15)), ponta = onde < a + zona ? a : onde > b - zona ? b : NaN;
+        if (isNaN(ponta)) return false;
+        if (Math.abs(ponta - tela[0]) <= encosto || Math.abs(ponta - tela[1]) <= encosto) return true;
+        // a linha termina em outra janela encaixada: ali e um cruzamento, e tudo anda junto
+        return !resto.some(v => { const p = pontas(v.g, eixo), q = pontas(v.g, 1 - eixo);
+            return x0 >= p[0] - encosto && x0 <= p[1] + encosto && (Math.abs(q[0] - ponta) <= encosto || Math.abs(q[1] - ponta) <= encosto); });
     }
     function leva(alvo) {
         if (!puxada) return null;
