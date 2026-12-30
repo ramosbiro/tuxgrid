@@ -61,11 +61,11 @@ section{padding-block:clamp(3rem,8vw,6.5rem)}
 .steps span{display:block;color:var(--soft);font-size:1rem}
 
 #layouts{background:var(--mist)}
-#layouts .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.5rem clamp(2rem,5vw,5rem);align-items:start}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.pick{display:flex;flex-direction:column;gap:.6rem;align-items:stretch;padding:.8rem;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #bcd8d3;text-align:left;font-size:.95rem;font-weight:700;color:var(--ink)}
-.pick .lay{background:var(--panel);border-radius:8px;padding:0}
-.pick .lay .cell{margin:0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.8rem;margin-top:2.4rem}
+/* as in the program: loose rounded places over the dark panel, no frame around them */
+.pick{display:flex;flex-direction:column;gap:.7rem;padding:.8rem;border-radius:16px;background:var(--panel);font-size:.95rem;line-height:1.25;font-weight:700;color:var(--chalk)}
+.pick .lay{flex:none}
+.pick .cell{border-radius:7px}
 .pick .cell{cursor:pointer}.pick .cell:hover,.pick .cell:focus-visible{background:var(--snap)}
 .pick .cell:focus-visible{outline-offset:1px}
 
@@ -82,6 +82,6 @@ section{padding-block:clamp(3rem,8vw,6.5rem)}
 footer{background:var(--desk);color:#8fc1b8;padding-block:2.2rem;font-size:.95rem}
 footer a{color:var(--chalk)}
 
-@media (max-width:860px){.pitch,.two,#layouts .wrap,.steps{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{font-size:.85rem}}
+@media (max-width:860px){.pitch,.two,.steps{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:34rem}}
+@media (max-width:520px){.pick{font-size:.85rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
