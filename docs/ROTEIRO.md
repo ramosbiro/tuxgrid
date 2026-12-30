@@ -1,6 +1,7 @@
 # Roteiro do TuxTiles
 
 ## Feito
+- 0.4.0: programa com os modelos e a aparência (`kwin/contents/programa/`, Python + WebKitGTK, vai dentro do pacote e se atualiza junto); padrões em `nucleo/aparencia.json`; ajuste em kwinrc `[Script-tuxtiles] Aparencia` (JSON só com o que mudou), relido na hora. O vidro é um retrato das janelas de trás (`WindowThumbnail` + `MultiEffect`), sem efeito extra.
 - 0.3.0: 14 divisões (lista dentro do `tuxtiles.qml`, gerada), bordas juntas, modelos misturados, grade com as outras janelas para completar, troca de versão sem sair da sessão.
 - 0.2.1: verificação de hora em hora; o verificador vai dentro do pacote. Versão nova: subir o número em `kwin/metadata.json`, anotar no CHANGELOG, rodar `./empacotar.py` e enviar; o GitHub lança sozinho.
 - 0.2.0: ícone, atualização automática (`atualizar.py`), pacote `.kwinscript` (`empacotar.py`), nome novo, TuxTiles (era TuxSnap); o instalador retira o antigo.
@@ -14,9 +15,8 @@
 
 ## Falta
 1. Divisões ao parar no botão de maximizar.
-2. Tela de configuração: ligar, desligar, escolher divisões.
-3. Pacotes rpm, deb e Arch.
-4. Adaptadores: GNOME (extensão), X11, Hyprland/Sway. Todos leem `nucleo/divisoes.json`.
+2. Pacotes rpm, deb e Arch.
+3. Adaptadores: GNOME (extensão), X11, Hyprland/Sway. Todos leem `nucleo/divisoes.json`.
 
 ## Como está montado
 - `nucleo/divisoes.json`: as divisões, em frações da área útil. `gerar.sh` passa para os adaptadores.

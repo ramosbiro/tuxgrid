@@ -2,6 +2,14 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.4.0 (unreleased)
+
+- **A program of its own**, in the start menu: every layout at a glance, and a live preview of the panel.
+- **Choose the layouts** that show up in the panel, and the size of the cards.
+- **Your colors.** Ground, border, opacity, thickness and curve of the panel, the cards, the inner cards, the selected one, the destination and the window that fills what is left. Changes take effect right away, with undo.
+- **Glass.** What is behind the panel, the destination and the filling window can be softly blurred, each with its own strength.
+- In 18 languages, following the system.
+
 ## 0.3.0 (2026-12-30)
 
 - **Shared borders.** Snapped windows stick together: drag the border of one and every window on that line follows, sideways, up and down, or both from the corner. Side by side windows that end on the same line move that edge together too. Grab the border **near its ends** to resize only that window. It stops when a window reaches its smallest size.
