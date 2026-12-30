@@ -3,10 +3,10 @@
 import QtQuick
 import QtQuick.Window
 import org.kde.kwin as KWin
-import "divisoes.js" as Divisoes
 
 QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invisivel e nunca apareceria
     id: raiz
+    readonly property var divisoes: [{"id": "2-colunas", "celulas": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]]}, {"id": "2-colunas-larga", "celulas": [[0, 0, 0.666667, 1], [0.666667, 0, 0.333333, 1]]}, {"id": "2-colunas-larga-direita", "celulas": [[0, 0, 0.333333, 1], [0.333333, 0, 0.666667, 1]]}, {"id": "1-mais-2", "celulas": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "2-mais-1", "celulas": [[0, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0, 0.5, 1]]}, {"id": "4-partes", "celulas": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "3-colunas", "celulas": [[0, 0, 0.333333, 1], [0.333333, 0, 0.333334, 1], [0.666667, 0, 0.333333, 1]]}, {"id": "3-colunas-centro", "celulas": [[0, 0, 0.25, 1], [0.25, 0, 0.5, 1], [0.75, 0, 0.25, 1]]}, {"id": "3-colunas-lados", "celulas": [[0, 0, 0.375, 1], [0.375, 0, 0.25, 1], [0.625, 0, 0.375, 1]]}, {"id": "2-linhas", "celulas": [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]]}, {"id": "3-linhas", "celulas": [[0, 0, 1, 0.333333], [0, 0.333333, 1, 0.333334], [0, 0.666667, 1, 0.333333]]}, {"id": "6-partes", "celulas": [[0, 0, 0.333333, 0.5], [0.333333, 0, 0.333334, 0.5], [0.666667, 0, 0.333333, 0.5], [0, 0.5, 0.333333, 0.5], [0.333333, 0.5, 0.333334, 0.5], [0.666667, 0.5, 0.333333, 0.5]]}] // gerado por gerar.sh a partir de nucleo/divisoes.json
     property var janela: null          // a que esta sendo arrastada
     property real opacidadeAntes: 1
     property bool aberto: false        // o painel desceu
@@ -25,7 +25,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     property var celulas: ({})         // a celula em que cada janela encaixou, em fracoes da tela
     function lugar(d, c) {
-        const r = d >= 0 ? Divisoes.LISTA[d].celulas[c] : undefined;
+        const r = d >= 0 ? raiz.divisoes[d].celulas[c] : undefined;
         if (!r) return Qt.rect(0, 0, 0, 0); // no meio da troca de uma divisao para outra
         const x = linha(r, 0, 0), y = linha(r, 1, 0);
         return Qt.rect(x, y, linha(r, 0, 1) - x, linha(r, 1, 1) - y);
@@ -52,6 +52,14 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             && (w.onAllDesktops || w.desktops.indexOf(KWin.Workspace.currentDesktop) >= 0)
             && (w.activities.length === 0 || w.activities.indexOf(KWin.Workspace.currentActivity) >= 0);
     }
+    // movida depois por atalho ou por outro programa, ja nao encosta nas beiradas da tela que a celula dela tocava
+    function aindaEncaixada(w, g) {
+        const q = celulas[String(w.internalId)];
+        if (!q) return false;
+        const perto = (a, b) => Math.abs(a - b) <= 3;
+        return (q[0] > .002 || perto(g.x, util.x)) && (q[1] > .002 || perto(g.y, util.y))
+            && (q[0] + q[2] < .998 || perto(g.x + g.width, util.x + util.width)) && (q[1] + q[3] < .998 || perto(g.y + g.height, util.y + util.height));
+    }
     function acha(saida) {
         const vistas = [], frente = [], pilha = KWin.Workspace.stackingOrder;
         for (let i = pilha.length - 1; i >= 0; i--) {
@@ -59,7 +67,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             if (w === janela || !mesmoLugar(w, saida)) continue;
             const g = w.frameGeometry;
             if (frente.some(f => f.x <= g.x + 2 && f.y <= g.y + 2 && f.x + f.width >= g.x + g.width - 2 && f.y + f.height >= g.y + g.height - 2)) continue; // toda coberta
-            frente.push(g); if (celulas[String(w.internalId)]) vistas.push(w);
+            frente.push(g); if (aindaEncaixada(w, g)) vistas.push(w);
         }
         vizinhas = vistas;
     }
@@ -197,7 +205,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                 const um = desenhos.itemAt(i), x = cursor.x - painel.x - fila.x - um.x, y = cursor.y - painel.topo - fila.y - um.y;
                 if (x < -4 || y < -10 || x > um.width + 4 || y > um.height + 10) continue;
                 const fx = Math.min(.999, Math.max(0, x / um.width)), fy = Math.min(.999, Math.max(0, y / um.height));
-                d = i; c = Divisoes.LISTA[i].celulas.findIndex(r => fx >= r[0] && fx < r[0] + r[2] && fy >= r[1] && fy < r[1] + r[3]);
+                d = i; c = raiz.divisoes[i].celulas.findIndex(r => fx >= r[0] && fx < r[0] + r[2] && fy >= r[1] && fy < r[1] + r[3]);
             }
         }
         if (c < 0) d = -1;
@@ -205,7 +213,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
     function terminou(w) {
         if (w !== janela) return;
-        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, onde = escolheu ? Divisoes.LISTA[divisao].celulas[celula] : null;
+        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, onde = escolheu ? raiz.divisoes[divisao].celulas[celula] : null;
         larga();
         if (onde) celulas[id] = onde; else delete celulas[id];
         if (escolheu) {
@@ -284,8 +292,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         Rectangle {
             id: painel
             readonly property real topo: 14
-            readonly property real celulaL: Math.min(96, (raiz.tela.width * .94 - 12) / Divisoes.LISTA.length - 10)
-            width: Divisoes.LISTA.length * (celulaL + 10) - 10 + 24; height: Math.round(celulaL * .64) + 24
+            readonly property real celulaL: Math.min(88, (raiz.tela.width * .94 - 12) / raiz.divisoes.length - 10)
+            width: raiz.divisoes.length * (celulaL + 10) - 10 + 24; height: Math.round(celulaL * .64) + 24
             anchors.horizontalCenter: parent.horizontalCenter
             y: raiz.aberto ? topo : -height - 10
             radius: 16; color: "#e6353c45"; border.color: "#66aab6c3"; border.width: 1
@@ -295,7 +303,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                 x: 12; y: 12; spacing: 10
                 Repeater {
                     id: desenhos
-                    model: Divisoes.LISTA
+                    model: raiz.divisoes
                     Item {
                         id: desenho
                         required property int index

@@ -5,9 +5,9 @@
 
 ![O painel com nove divisões, um lugar aceso e a janela em miniatura sob o ponteiro](docs/img/2-painel.png)
 
-Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a janela perto dele e desce um painel com nove divisões. A janela vira miniatura sob o ponteiro, o lugar embaixo dele acende e uma sombra mostra onde ela vai ficar. Soltou, ela ocupa o lugar.
+Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a janela perto dele e desce um painel com doze divisões. A janela vira miniatura sob o ponteiro, o lugar embaixo dele acende e uma sombra mostra onde ela vai ficar. Soltou, ela ocupa o lugar.
 
-- **Nove divisões.** Duas colunas, dois terços e um, uma e duas, quatro partes, três colunas, centro largo, duas linhas, três linhas e seis partes.
+- **Doze divisões.** Duas colunas, dois terços e um, uma e duas, quatro partes, três colunas, centro largo ou estreito, duas linhas, três linhas e seis partes, com as espelhadas também.
 - **Mouse, touchpad ou dedo.** Funciona também em tela de toque.
 - **Volta ao tamanho.** Arraste uma janela encaixada para fora e ela volta ao tamanho que tinha.
 - **Vários monitores.** O painel abre no monitor em que você está, e a janela encaixa nele.

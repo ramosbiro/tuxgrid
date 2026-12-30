@@ -5,9 +5,9 @@
 
 ![The panel of nine layouts, with one place lit and the window as a thumbnail under the pointer](docs/img/2-painel.png)
 
-Start dragging a window and a thin line appears at the top of the screen. Take the window near it and a panel with nine layouts comes down. The window shrinks to a thumbnail under the pointer, the place under it lights up, and a shadow shows where it will go. Let go, and it fills that place.
+Start dragging a window and a thin line appears at the top of the screen. Take the window near it and a panel with twelve layouts comes down. The window shrinks to a thumbnail under the pointer, the place under it lights up, and a shadow shows where it will go. Let go, and it fills that place.
 
-- **Nine layouts.** Two columns, two thirds and one, one and two, quarters, three columns, a wide center, two rows, three rows and six parts.
+- **Twelve layouts.** Two columns, two thirds and one, one and two, quarters, three columns, a wide or a narrow center, two rows, three rows and six parts, with the mirrored ones too.
 - **Mouse, touchpad or finger.** It works on a touch screen too.
 - **Back to its size.** Drag a snapped window out and it gets back the size it had before.
 - **Several monitors.** The panel opens on the monitor you are on, and the window snaps to that one.
