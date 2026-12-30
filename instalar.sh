@@ -12,7 +12,7 @@ if [ "$1" = desligar ] || [ "$1" = remover ]; then
   [ "$1" = desligar ] || rm -rf "$D" "$B/tuxtiles" "$B/icons/hicolor/scalable/apps/io.github.ramosbiro.TuxTiles.svg" "$U"/tuxtiles-atualiza.{service,timer}
   echo "$1: pronto"; exit
 fi
-./gerar.sh; mkdir -p "$D" "$B/icons/hicolor/scalable/apps" "$U"; cp -r kwin/. "$D/"
+./gerar.sh; rm -rf "$D/contents/ui"; mkdir -p "$D" "$B/icons/hicolor/scalable/apps" "$U"; cp -r kwin/. "$D/"
 cp kwin/contents/icone/tuxtiles.svg "$B/icons/hicolor/scalable/apps/io.github.ramosbiro.TuxTiles.svg"; rm -rf "$B/tuxtiles"  # o verificador vai dentro do script: assim ele tambem se atualiza
 printf '[Unit]\nDescription=TuxTiles: confere se ha versao nova\n[Service]\nType=oneshot\nExecStart=/usr/bin/python3 "%s"\n' "$D/contents/atualizar.py" > "$U/tuxtiles-atualiza.service"
 printf '[Unit]\nDescription=TuxTiles: confere se ha versao nova, de hora em hora\n[Timer]\nOnCalendar=hourly\nRandomizedDelaySec=10min\nPersistent=true\n[Install]\nWantedBy=timers.target\n' > "$U/tuxtiles-atualiza.timer"

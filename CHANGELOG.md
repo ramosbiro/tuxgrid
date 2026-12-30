@@ -6,6 +6,8 @@ This project follows [semantic versioning](https://semver.org).
 
 - **Shared borders.** Snapped windows stick together: drag the border of one and every window on that line follows, sideways, up and down, or both from the corner. Side by side windows that end on the same line move that edge together too. Grab the border **near its ends** to resize only that window. It stops when a window reaches its smallest size.
 - **Fills what is left.** With the left window at 60%, the next one snapped on the right takes the remaining 40%.
+- An edge dropped close to the line of a neighbour sticks to it.
+- An update now takes effect right away, without signing out (from this version on).
 
 ## 0.2.1 (2026-12-29)
 
