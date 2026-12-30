@@ -28,7 +28,45 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         const r = d >= 0 ? raiz.divisoes[d].celulas[c] : undefined;
         if (!r) return Qt.rect(0, 0, 0, 0); // no meio da troca de uma divisao para outra
         const x = linha(r, 0, 0), y = linha(r, 1, 0);
-        return Qt.rect(x, y, linha(r, 0, 1) - x, linha(r, 1, 1) - y);
+        return semCobrir(Qt.rect(x, y, linha(r, 0, 1) - x, linha(r, 1, 1) - y));
+    }
+    // modelos misturados: por qual lado a vizinha w entra no lugar p (parte dentro, parte fora), e se ela pode encolher ate a beirada dele.
+    // Quem esta toda dentro do lugar, ou o atravessa, fica como esta
+    function invade(w, p) {
+        const g = [pontas(w.frameGeometry, 0), pontas(w.frameGeometry, 1)];
+        if ([0, 1].some(e => g[e][1] <= p[e][0] + 2 || g[e][0] >= p[e][1] - 2)) return null; // nao se tocam
+        let melhor = null;
+        for (const e of [0, 1]) for (const fim of [0, 1]) {
+            const fora = fim ? g[e][1] - p[e][1] : p[e][0] - g[e][0], dentro = fim ? p[e][1] - g[e][0] : g[e][1] - p[e][0], tam = p[e][1] - p[e][0];
+            if (fora <= 2 || dentro > tam + 2) continue;
+            const menor = Math.max(e ? 80 : 120, e ? w.minSize.height : w.minSize.width);
+            if (!melhor || dentro / tam < melhor.parte) melhor = { e: e, fim: fim, borda: Math.round(fim ? g[e][0] : g[e][1]), parte: dentro / tam, sobra: tam - dentro, cede: fora >= menor };
+        }
+        return melhor;
+    }
+    // so quando a vizinha nao pode encolher e que o lugar comeca onde ela termina
+    function semCobrir(q) {
+        const p = [pontas(q, 0), pontas(q, 1)];
+        for (const w of vizinhas) {
+            const m = invade(w, p);
+            if (m && !m.cede && m.parte <= .45 && m.sobra >= 160) p[m.e][m.fim] = m.borda;
+        }
+        return Qt.rect(p[0][0], p[1][0], p[0][1] - p[0][0], p[1][1] - p[1][0]);
+    }
+    // a janela acabou de encaixar em q (celula r): as que ja estavam ali encolhem ate a beirada dela
+    function ajusta(quais, q, r) {
+        const p = [pontas(q, 0), pontas(q, 1)];
+        for (const w of quais) {
+            const m = invade(w, p);
+            if (!m || !m.cede) continue;
+            const n = [pontas(w.frameGeometry, 0), pontas(w.frameGeometry, 1)], id = String(w.internalId), c = celulas[id] ? celulas[id].slice() : null;
+            n[m.e][m.fim ? 0 : 1] = p[m.e][m.fim];
+            poe(w, n);
+            if (!c) continue;
+            const ate = c[m.e] + c[m.e + 2];
+            if (m.fim) { c[m.e] = r[m.e] + r[m.e + 2]; c[m.e + 2] = ate - c[m.e]; } else c[m.e + 2] = r[m.e] - c[m.e];
+            celulas[id] = c;
+        }
     }
     // onde fica um lado da celula (eixo 0 = x, 1 = y; fim 0 = comeco, 1 = fim). Se uma janela encaixada ja levou essa linha
     // para outro ponto, vale o ponto dela: com a da esquerda em 60%, a da direita entra nos 40% que sobraram
@@ -213,13 +251,14 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
     function terminou(w) {
         if (w !== janela) return;
-        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, onde = escolheu ? raiz.divisoes[divisao].celulas[celula] : null;
+        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, outras = vizinhas.slice(), onde = escolheu ? raiz.divisoes[divisao].celulas[celula] : null;
         larga();
         if (onde) celulas[id] = onde; else delete celulas[id];
         if (escolheu) {
             if (!antes) tamanhos[id] = inicial || { w: w.frameGeometry.width, h: w.frameGeometry.height };
             w.setMaximize(false, false);
             w.frameGeometry = r;
+            ajusta(outras, r, onde);
         } else if (antes) { // saiu do encaixe: volta ao tamanho que tinha
             delete tamanhos[id];
             const g = w.frameGeometry;
