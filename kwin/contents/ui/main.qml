@@ -1,4 +1,5 @@
 // TuxTiles no KWin: um risco no topo ao arrastar; perto dele desce o painel das divisoes; soltou na celula, a janela vai para la.
+// Encaixadas, as janelas ficam grudadas: puxar a borda de uma leva as vizinhas.
 import QtQuick
 import QtQuick.Window
 import org.kde.kwin as KWin
@@ -22,17 +23,117 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     property var tamanhos: ({})        // o tamanho que cada janela tinha antes de encaixar
     readonly property bool miniatura: aberto && janela !== null
 
+    property var celulas: ({})         // a celula em que cada janela encaixou, em fracoes da tela
     function lugar(d, c) {
         const r = d >= 0 ? Divisoes.LISTA[d].celulas[c] : undefined;
         if (!r) return Qt.rect(0, 0, 0, 0); // no meio da troca de uma divisao para outra
-        const x = Math.round(util.x + r[0] * util.width), y = Math.round(util.y + r[1] * util.height);
-        return Qt.rect(x, y, Math.round(util.x + (r[0] + r[2]) * util.width) - x, Math.round(util.y + (r[1] + r[3]) * util.height) - y);
+        const x = linha(r, 0, 0), y = linha(r, 1, 0);
+        return Qt.rect(x, y, linha(r, 0, 1) - x, linha(r, 1, 1) - y);
     }
+    // onde fica um lado da celula (eixo 0 = x, 1 = y; fim 0 = comeco, 1 = fim). Se uma janela encaixada ja levou essa linha
+    // para outro ponto, vale o ponto dela: com a da esquerda em 60%, a da direita entra nos 40% que sobraram
+    function linha(r, eixo, fim) {
+        const fr = r[eixo] + fim * r[eixo + 2], u0 = eixo ? util.y : util.x, tam = eixo ? util.height : util.width, padrao = Math.round(u0 + fr * tam);
+        if (fr < .002 || fr > .998) return padrao;
+        const o = 1 - eixo;
+        for (const w of vizinhas) {
+            const q = celulas[String(w.internalId)], g = w.frameGeometry;
+            if (!q || q[o] > r[o] + r[o + 2] + .002 || q[o] + q[o + 2] < r[o] - .002) continue;
+            const a = eixo ? g.y : g.x, b = a + (eixo ? g.height : g.width);
+            const v = Math.abs(q[eixo] - fr) < .002 ? a : Math.abs(q[eixo] + q[eixo + 2] - fr) < .002 ? b : NaN;
+            // a linha nao pode passar para fora da celula, nem deixa-la estreita demais
+            if (v > u0 + (r[eixo] + (fim ? 0 : -1)) * tam + 160 && v < u0 + (r[eixo] + r[eixo + 2] + (fim ? 1 : 0)) * tam - 160 && v > u0 + 160 && v < u0 + tam - 160) return Math.round(v);
+        }
+        return padrao;
+    }
+    property var vizinhas: []          // as encaixadas que aparecem nesta tela, da frente para o fundo
+    function mesmoLugar(w, saida) {
+        return serve(w) && !w.minimized && w.maximizeMode !== 3 && w.output === saida
+            && (w.onAllDesktops || w.desktops.indexOf(KWin.Workspace.currentDesktop) >= 0)
+            && (w.activities.length === 0 || w.activities.indexOf(KWin.Workspace.currentActivity) >= 0);
+    }
+    function acha(saida) {
+        const vistas = [], frente = [], pilha = KWin.Workspace.stackingOrder;
+        for (let i = pilha.length - 1; i >= 0; i--) {
+            const w = pilha[i];
+            if (w === janela || !mesmoLugar(w, saida)) continue;
+            const g = w.frameGeometry;
+            if (frente.some(f => f.x <= g.x + 2 && f.y <= g.y + 2 && f.x + f.width >= g.x + g.width - 2 && f.y + f.height >= g.y + g.height - 2)) continue; // toda coberta
+            frente.push(g); if (celulas[String(w.internalId)]) vistas.push(w);
+        }
+        vizinhas = vistas;
+    }
+
+    // ---- bordas juntas: puxar a borda de uma janela leva todas as que encostam nela ----
+    property var puxada: null          // { w, g: como era, alvo, lados: { left/right/top/bottom: { x0, min, max, membros } } }
+    readonly property real encosto: 3  // ate esta distancia as bordas contam como grudadas
+    function pontas(g, eixo) { return eixo ? [g.y, g.y + g.height] : [g.x, g.x + g.width]; }
+    function agarra(w) {
+        puxada = null;
+        if (!serve(w)) return;
+        const saida = w.output, u = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, saida, KWin.Workspace.currentDesktop), todas = [];
+        for (const v of KWin.Workspace.stackingOrder) {
+            if (v === w || !mesmoLugar(v, saida) || (w.tile && v.tile)) continue; // as encaixadas pelo proprio KWin ele mesmo leva
+            const g = v.frameGeometry; todas.push({ w: v, g: Qt.rect(g.x, g.y, g.width, g.height) });
+        }
+        const f = w.frameGeometry, eu = { w: w, g: Qt.rect(f.x, f.y, f.width, f.height) }, lados = {};
+        let algum = false;
+        for (const [nome, eixo, fim] of [["left", 0, 0], ["right", 0, 1], ["top", 1, 0], ["bottom", 1, 1]]) {
+            const x0 = pontas(eu.g, eixo)[fim], b = pontas(u, eixo);
+            if (Math.abs(x0 - b[0]) <= encosto || Math.abs(x0 - b[1]) <= encosto) continue; // a beira da tela nao leva ninguem
+            const membros = [{ j: eu, fim: fim }], resto = todas.slice();
+            for (let i = 0; i < membros.length; i++) { // quem encosta em quem ja esta na linha tambem entra
+                const m = pontas(membros[i].j.g, 1 - eixo);
+                for (let k = resto.length - 1; k >= 0; k--) {
+                    const p = pontas(resto[k].g, eixo), q = pontas(resto[k].g, 1 - eixo), lado = Math.abs(p[0] - x0) <= encosto ? 0 : Math.abs(p[1] - x0) <= encosto ? 1 : -1;
+                    if (lado < 0 || q[0] > m[1] + encosto || q[1] < m[0] - encosto) continue;
+                    membros.push({ j: resto[k], fim: lado }); resto.splice(k, 1);
+                }
+            }
+            if (!membros.some(m => m.fim !== fim)) continue; // ninguem do outro lado: a janela muda sozinha
+            let min = b[0], max = b[1];
+            for (const m of membros) {
+                const p = pontas(m.j.g, eixo), menor = Math.max(eixo ? 80 : 120, eixo ? m.j.w.minSize.height : m.j.w.minSize.width);
+                if (m.fim) min = Math.max(min, Math.min(x0, p[0] + menor)); else max = Math.min(max, Math.max(x0, p[1] - menor));
+            }
+            lados[nome] = { eixo: eixo, fim: fim, x0: x0, min: min, max: max, membros: membros.slice(1) }; algum = true;
+        }
+        if (algum) puxada = { w: w, g: eu.g, alvo: eu.g, lados: lados };
+    }
+    function leva(alvo) {
+        if (!puxada) return null;
+        puxada.alvo = Qt.rect(alvo.x, alvo.y, alvo.width, alvo.height);
+        const novas = new Map(), certo = [pontas(alvo, 0), pontas(alvo, 1)];
+        for (const nome in puxada.lados) {
+            const l = puxada.lados[nome], agora = pontas(alvo, l.eixo)[l.fim];
+            if (Math.abs(agora - l.x0) < .5 && !l.mexeu) continue;
+            l.mexeu = true;
+            const v = Math.max(l.min, Math.min(l.max, agora)); certo[l.eixo][l.fim] = v;
+            for (const m of l.membros) {
+                if (!novas.has(m.j)) novas.set(m.j, [pontas(m.j.g, 0), pontas(m.j.g, 1)]);
+                novas.get(m.j)[l.eixo][m.fim] = v;
+            }
+        }
+        novas.forEach((n, j) => { if (j.w && !j.w.deleted) { if (j.w.tile) j.w.tile = null; poe(j.w, n); } });
+        return certo;
+    }
+    function poe(w, n) {
+        const g = w.frameGeometry, x = n[0][0], y = n[1][0], l = n[0][1] - x, a = n[1][1] - y;
+        if (Math.abs(g.x - x) + Math.abs(g.y - y) + Math.abs(g.width - l) + Math.abs(g.height - a) > .4) w.frameGeometry = Qt.rect(x, y, l, a);
+    }
+    function solta(w) {
+        if (!puxada || puxada.w !== w) return;
+        const certo = leva(puxada.alvo); // se a vizinha chegou ao tamanho minimo, a borda volta ate onde ela alcanca
+        if (!w.tile) poe(w, certo);
+        puxada = null;
+    }
+
     function serve(w) { return w && w.normalWindow && w.moveable && w.resizeable && !w.fullScreen && !w.specialWindow; }
 
     function comecou(w) {
         if (!w.move || !serve(w)) return;
         janela = w; opacidadeAntes = w.opacity; aberto = false; divisao = celula = -1; toque = false;
+        saidaVista = null;
         inicio = Qt.point(KWin.Workspace.cursorPos.x, KWin.Workspace.cursorPos.y); origem = Qt.point(w.frameGeometry.x, w.frameGeometry.y);
         segue();
     }
@@ -44,6 +145,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         if (g.x !== tela.x || g.y !== tela.y || g.width !== tela.width || g.height !== tela.height) tela = Qt.rect(g.x, g.y, g.width, g.height);
         const u = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, saida, KWin.Workspace.currentDesktop);
         util = Qt.rect(u.x, u.y, u.width, u.height);
+        if (saida !== saidaVista) { saidaVista = saida; acha(saida); }
         if (toque) { // o ponto e o meio da barra de titulo; com o painel aberto ele anda mais que o dedo, para alcancar as pontas
             const meioX = f.x + f.width / 2 - g.x, borda = painel.x + 14;
             const x = aberto ? cursor.x + (meioX - passoX) * 1.6 : meioX;
@@ -66,8 +168,9 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
     function terminou(w) {
         if (w !== janela) return;
-        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque;
+        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, onde = escolheu ? Divisoes.LISTA[divisao].celulas[celula] : null;
         larga();
+        if (onde) celulas[id] = onde; else delete celulas[id];
         if (escolheu) {
             if (!antes) tamanhos[id] = inicial || { w: w.frameGeometry.width, h: w.frameGeometry.height };
             w.setMaximize(false, false);
@@ -82,6 +185,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         }
     }
     property var inicial: null
+    property var saidaVista: null
     function larga() {
         if (janela) janela.opacity = opacidadeAntes;
         janela = null; aberto = false; divisao = celula = -1;
@@ -92,10 +196,12 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     function cuida(w) {
         if (!w || !w.normalWindow) return;
-        w.interactiveMoveResizeStarted.connect(() => { inicial = w.maximizeMode ? null : { w: w.frameGeometry.width, h: w.frameGeometry.height }; comecou(w); });
-        w.interactiveMoveResizeStepped.connect(() => { if (w === janela) segue(); });
-        w.interactiveMoveResizeFinished.connect(() => terminou(w));
-        w.closed.connect(() => { if (w === janela) { janela = null; aberto = false; } delete tamanhos[String(w.internalId)]; });
+        w.interactiveMoveResizeStarted.connect(() => { inicial = w.maximizeMode ? null : { w: w.frameGeometry.width, h: w.frameGeometry.height }; if (w.resize) agarra(w); else comecou(w); });
+        w.interactiveMoveResizeStepped.connect(g => { if (w === janela) segue(); else if (puxada && puxada.w === w) leva(g); });
+        w.interactiveMoveResizeFinished.connect(() => { solta(w); terminou(w); });
+        w.closed.connect(() => { if (w === janela) { janela = null; aberto = false; }
+            if (puxada) { if (puxada.w === w) puxada = null; else for (const n in puxada.lados) puxada.lados[n].membros = puxada.lados[n].membros.filter(m => m.j.w !== w); }
+            delete tamanhos[String(w.internalId)]; delete celulas[String(w.internalId)]; });
     }
     Component.onCompleted: { for (const w of KWin.Workspace.windows) cuida(w); }
     Component.onDestruction: larga()
@@ -119,7 +225,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             property rect ultimo: Qt.rect(0, 0, 0, 0)
             onAlvoChanged: if (alvo.width > 0) ultimo = alvo
             x: ultimo.x - raiz.tela.x + 6; y: ultimo.y - raiz.tela.y + 6; width: Math.max(0, ultimo.width - 12); height: Math.max(0, ultimo.height - 12)
-            radius: 12; color: "#59a9b8c9"; border.color: "#b3dfe8f2"; border.width: 1
+            radius: 16; color: "#59a9b8c9"; border.color: "#b3dfe8f2"; border.width: 1
             opacity: raiz.celula >= 0 ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 130 } }
             Behavior on x { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
@@ -143,7 +249,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             width: Divisoes.LISTA.length * (celulaL + 10) - 10 + 24; height: Math.round(celulaL * .64) + 24
             anchors.horizontalCenter: parent.horizontalCenter
             y: raiz.aberto ? topo : -height - 10
-            radius: 12; color: "#e6353c45"; border.color: "#66aab6c3"; border.width: 1
+            radius: 16; color: "#e6353c45"; border.color: "#66aab6c3"; border.width: 1
             Behavior on y { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
             Row {
                 id: fila
@@ -164,7 +270,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                                 readonly property bool acesa: raiz.divisao === desenho.index && raiz.celula === index
                                 x: modelData[0] * desenho.width + 1; y: modelData[1] * desenho.height + 1
                                 width: modelData[2] * desenho.width - 2; height: modelData[3] * desenho.height - 2
-                                radius: 4; color: acesa ? "#3daee9" : "#5c7d8a98"; border.color: acesa ? "#d9f1ff" : "#99c9d3dd"; border.width: 1
+                                radius: 6; color: acesa ? "#3daee9" : "#5c7d8a98"; border.color: acesa ? "#d9f1ff" : "#99c9d3dd"; border.width: 1
                                 Behavior on color { ColorAnimation { duration: 90 } }
                             }
                         }

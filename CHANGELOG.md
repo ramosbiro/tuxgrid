@@ -2,6 +2,11 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.3.0 (2026-12-30)
+
+- **Shared borders.** Snapped windows stick together: drag the border of one and every window on that line follows, sideways, up and down, or both from the corner. It stops when a window reaches its smallest size. Windows that touch no other keep moving alone.
+- **Fills what is left.** With the left window at 60%, the next one snapped on the right takes the remaining 40%.
+
 ## 0.2.1 (2026-12-29)
 
 - Looks for a new version **every hour** instead of once a day.
