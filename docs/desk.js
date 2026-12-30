@@ -1,14 +1,19 @@
-// TuxTiles in the page: the same nine layouts and the same gesture as the KWin script
+// TuxTiles in the page: the same fourteen layouts and the same gesture as the KWin script
 const LAYOUTS = [
-  {id: "2-colunas", c: [[0,0,.5,1],[.5,0,.5,1]], en: "Two columns", pt: "Duas colunas"},
-  {id: "2-colunas-larga", c: [[0,0,2/3,1],[2/3,0,1/3,1]], en: "Two thirds and one", pt: "Dois terços e um"},
-  {id: "1-mais-2", c: [[0,0,.5,1],[.5,0,.5,.5],[.5,.5,.5,.5]], en: "One and two", pt: "Uma e duas"},
-  {id: "4-partes", c: [[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]], en: "Quarters", pt: "Quatro partes"},
-  {id: "3-colunas", c: [[0,0,1/3,1],[1/3,0,1/3,1],[2/3,0,1/3,1]], en: "Three columns", pt: "Três colunas"},
-  {id: "3-colunas-centro", c: [[0,0,.25,1],[.25,0,.5,1],[.75,0,.25,1]], en: "Wide center", pt: "Centro largo"},
-  {id: "2-linhas", c: [[0,0,1,.5],[0,.5,1,.5]], en: "Two rows", pt: "Duas linhas"},
-  {id: "3-linhas", c: [[0,0,1,1/3],[0,1/3,1,1/3],[0,2/3,1,1/3]], en: "Three rows", pt: "Três linhas"},
-  {id: "6-partes", c: [[0,0,1/3,.5],[1/3,0,1/3,.5],[2/3,0,1/3,.5],[0,.5,1/3,.5],[1/3,.5,1/3,.5],[2/3,.5,1/3,.5]], en: "Six parts", pt: "Seis partes"},
+  {id: "2-colunas", c: [[0,0,0.5,1],[0.5,0,0.5,1]], en: "Two columns", pt: "Duas colunas"},
+  {id: "2-colunas-larga", c: [[0,0,0.666667,1],[0.666667,0,0.333333,1]], en: "Two thirds and one", pt: "Dois terços e um"},
+  {id: "2-colunas-larga-direita", c: [[0,0,0.333333,1],[0.333333,0,0.666667,1]], en: "One third and two", pt: "Um terço e dois"},
+  {id: "1-mais-2", c: [[0,0,0.5,1],[0.5,0,0.5,0.5],[0.5,0.5,0.5,0.5]], en: "One and two", pt: "Uma e duas"},
+  {id: "2-mais-1", c: [[0,0,0.5,0.5],[0,0.5,0.5,0.5],[0.5,0,0.5,1]], en: "Two and one", pt: "Duas e uma"},
+  {id: "2-em-cima", c: [[0,0,0.5,0.5],[0.5,0,0.5,0.5],[0,0.5,1,0.5]], en: "Two over one", pt: "Duas sobre uma"},
+  {id: "2-embaixo", c: [[0,0,1,0.5],[0,0.5,0.5,0.5],[0.5,0.5,0.5,0.5]], en: "One over two", pt: "Uma sobre duas"},
+  {id: "4-partes", c: [[0,0,0.5,0.5],[0.5,0,0.5,0.5],[0,0.5,0.5,0.5],[0.5,0.5,0.5,0.5]], en: "Quarters", pt: "Quatro partes"},
+  {id: "3-colunas", c: [[0,0,0.333333,1],[0.333333,0,0.333334,1],[0.666667,0,0.333333,1]], en: "Three columns", pt: "Três colunas"},
+  {id: "3-colunas-centro", c: [[0,0,0.25,1],[0.25,0,0.5,1],[0.75,0,0.25,1]], en: "Wide center", pt: "Centro largo"},
+  {id: "3-colunas-lados", c: [[0,0,0.375,1],[0.375,0,0.25,1],[0.625,0,0.375,1]], en: "Narrow center", pt: "Centro estreito"},
+  {id: "2-linhas", c: [[0,0,1,0.5],[0,0.5,1,0.5]], en: "Two rows", pt: "Duas linhas"},
+  {id: "3-linhas", c: [[0,0,1,0.333333],[0,0.333333,1,0.333334],[0,0.666667,1,0.333333]], en: "Three rows", pt: "Três linhas"},
+  {id: "6-partes", c: [[0,0,0.333333,0.5],[0.333333,0,0.333334,0.5],[0.666667,0,0.333333,0.5],[0,0.5,0.333333,0.5],[0.333333,0.5,0.333334,0.5],[0.666667,0.5,0.333333,0.5]], en: "Six parts", pt: "Seis partes"},
 ];
 const desk = document.getElementById("desk"), panel = desk.querySelector(".panel"), line = desk.querySelector(".line"), ghost = desk.querySelector(".ghost");
 const AREA = {x: 0, y: 0, w: 1, h: .935};   // above the taskbar, as fractions of the desk

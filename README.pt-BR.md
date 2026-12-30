@@ -3,15 +3,19 @@
 <p align="center">Divisões de tela para o KDE Plasma: arraste a janela ao topo, escolha o lugar, solte.<br>
 <a href="https://ramosbiro.github.io/tuxtiles/">Site</a> · <a href="README.md">English</a></p>
 
-![O painel com nove divisões, um lugar aceso e a janela em miniatura sob o ponteiro](docs/img/2-painel.png)
+![O painel com catorze divisões, um lugar aceso e a janela em miniatura sob o ponteiro](docs/img/2-painel.png)
 
 Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a janela perto dele e desce um painel com catorze divisões. A janela vira miniatura sob o ponteiro, o lugar embaixo dele acende e uma sombra mostra onde ela vai ficar. Soltou, ela ocupa o lugar.
 
 - **Catorze divisões.** Duas colunas, dois terços e um, uma e duas, quatro partes, duas sobre uma, três colunas, centro largo ou estreito, duas linhas, três linhas e seis partes, com as espelhadas também.
+- **Completa a tela.** Depois de soltar uma janela, cada lugar que sobra mostra as outras em miniatura. Clique em uma e ela vai para lá.
+- **Bordas juntas.** Puxe a borda entre janelas encaixadas e as vizinhas acompanham.
 - **Mouse, touchpad ou dedo.** Funciona também em tela de toque.
 - **Volta ao tamanho.** Arraste uma janela encaixada para fora e ela volta ao tamanho que tinha.
 - **Vários monitores.** O painel abre no monitor em que você está, e a janela encaixa nele.
 - **Leve.** É um script do KWin: nenhum programa fica rodando à parte. De hora em hora, uma conferência rápida procura versão nova.
+
+![Uma janela encaixada, e as outras em miniatura para o próximo lugar](docs/img/4-completar.png)
 
 ## Instalar
 
@@ -28,10 +32,9 @@ Ele se atualiza sozinho: de hora em hora procura uma versão nova aqui. `./insta
 
 ## O que ainda não tem
 
-Esta é a versão 0.2. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
+Esta é a versão 0.3. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
 
-- Depois de encaixar uma janela, sugerir as outras para o espaço que sobrou.
-- As divisões no botão de maximizar, e vizinhas que mudam de tamanho juntas.
+- As divisões no botão de maximizar.
 - Configurações: ligar, desligar e escolher as divisões sem terminal.
 - Pacotes rpm, deb e Arch.
 - Outros desktops: GNOME, X11, Hyprland e Sway.

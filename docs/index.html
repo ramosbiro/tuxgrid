@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TuxTiles: snap layouts for KDE Plasma</title>
-<meta name="description" content="Drag a window to the top of the screen, pick a place among nine layouts and let go. Snap layouts for KDE Plasma 6, with the mouse or with a finger. Free and open source.">
+<meta name="description" content="Drag a window to the top of the screen, pick a place among fourteen layouts and let go. Snap layouts for KDE Plasma 6, with the mouse or with a finger. Free and open source.">
 <link rel="canonical" href="https://ramosbiro.github.io/tuxtiles/">
 <meta property="og:title" content="TuxTiles: snap layouts for KDE Plasma">
 <meta property="og:description" content="Drag a window to the top, pick a place, let go. Try it in the page.">
@@ -31,7 +31,7 @@
   <div class="pitch">
     <h1 data-pt="Arraste ao topo. Escolha o lugar. Solte.">Drag it to the top. Pick a place. Let go.</h1>
     <div>
-      <p data-pt="Divisões de tela para o KDE Plasma 6, com o mouse ou com o dedo. Nove formas de dividir a tela, e a janela vai <em>exatamente</em> para onde você soltou.">Snap layouts for KDE Plasma 6, with the mouse or with a finger. Nine ways to share the screen, and the window lands <em>exactly</em> where you let go.</p>
+      <p data-pt="Divisões de tela para o KDE Plasma 6, com o mouse ou com o dedo. Catorze formas de dividir a tela, e a janela vai <em>exatamente</em> para onde você soltou.">Snap layouts for KDE Plasma 6, with the mouse or with a finger. Fourteen ways to share the screen, and the window lands <em>exactly</em> where you let go.</p>
       <p class="hint"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 10l6-6 6 6" fill="none" stroke="#2fe3c2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-pt="Experimente aqui: pegue uma janela pela barra de título e leve até o topo.">Try it here: grab a window by its title bar and take it to the top.</span></p>
     </div>
   </div>
@@ -72,14 +72,14 @@ ligado: true
   <p class="lead" data-pt="Imagens do KDE Plasma de verdade, com o TuxTiles ligado.">Real KDE Plasma, with TuxTiles on.</p>
   <ol class="steps">
     <li><img src="shots/1-risco.webp" width="1600" height="900" loading="lazy" alt="A thin line appears at the top of the screen while a window is dragged" data-pt-alt="Um risco aparece no topo da tela enquanto a janela é arrastada"><b data-pt="Um risco no topo">A line at the top</b><span data-pt="Comece a arrastar qualquer janela: um risco discreto aparece no alto da tela, para mostrar onde ir.">Start dragging any window: a quiet line shows up at the top of the screen, to show where to go.</span></li>
-    <li><img src="shots/2-painel.webp" width="1600" height="900" loading="lazy" alt="The panel of nine layouts, with one place lit and the window as a thumbnail under the pointer" data-pt-alt="O painel com nove divisões, um lugar aceso e a janela em miniatura sob o ponteiro"><b data-pt="O painel desce">The panel comes down</b><span data-pt="Perto do risco, descem as nove divisões. A janela vira miniatura e o lugar sob o ponteiro acende, com a sombra de onde ela vai ficar.">Near the line, the nine layouts come down. The window turns into a thumbnail, and the place under the pointer lights up, with a shadow of where it will go.</span></li>
-    <li><img src="shots/3-encaixada.webp" width="1600" height="900" loading="lazy" alt="The window fills the place that was chosen" data-pt-alt="A janela ocupa o lugar escolhido"><b data-pt="Encaixada">Snapped</b><span data-pt="Soltou, ela ocupa o lugar. Arraste para fora e ela volta ao tamanho que tinha antes.">Let go and it takes the place. Drag it out and it gets back the size it had before.</span></li>
+    <li><img src="shots/2-painel.webp" width="1600" height="900" loading="lazy" alt="The panel of fourteen layouts, with one place lit and the window as a thumbnail under the pointer" data-pt-alt="O painel com catorze divisões, um lugar aceso e a janela em miniatura sob o ponteiro"><b data-pt="O painel desce">The panel comes down</b><span data-pt="Perto do risco, descem as catorze divisões. A janela vira miniatura e o lugar sob o ponteiro acende, com a sombra de onde ela vai ficar.">Near the line, the fourteen layouts come down. The window turns into a thumbnail, and the place under the pointer lights up, with a shadow of where it will go.</span></li>
+    <li><img src="shots/4-completar.webp" width="1600" height="900" loading="lazy" alt="The window fills its place and the next place shows the other windows as thumbnails" data-pt-alt="A janela ocupa o lugar e o espaço seguinte mostra as outras em miniatura"><b data-pt="Encaixada, e a próxima">Snapped, and the next one</b><span data-pt="Soltou, ela ocupa o lugar, e o espaço seguinte mostra as outras janelas: clique em uma e ela vai para lá, até completar. Depois, puxe a borda entre elas e as vizinhas acompanham.">Let go and it takes the place, and the next place shows your other windows: click one and it goes there, until the screen is full. Then drag the border between them and the neighbors follow.</span></li>
   </ol>
 </section>
 
 <section id="layouts"><div class="wrap">
-  <div><h2 data-pt="Nove formas de dividir">Nine ways to share the screen</h2>
-  <p class="lead" data-pt="Metades, terços, quartos, um centro largo para ler e seis partes para quem tem monitor grande. Toque num lugar e a janela de cima vai para lá.">Halves, thirds, quarters, a wide center for reading, and six parts for big monitors. Touch a place and the window on top goes there.</p></div>
+  <div><h2 data-pt="Catorze formas de dividir">Fourteen ways to share the screen</h2>
+  <p class="lead" data-pt="Metades, terços, quartos, um centro largo para ler, os espelhados de cada um e seis partes para quem tem monitor grande. Toque num lugar e a janela de cima vai para lá.">Halves, thirds, quarters, a wide center for reading, their mirrored ones, and six parts for big monitors. Touch a place and the window on top goes there.</p></div>
   <div class="grid" id="picks"></div>
 </div></section>
 
@@ -99,10 +99,9 @@ cd tuxtiles
   </div>
   <div>
     <h2 data-pt="O que ainda não tem">Not there yet</h2>
-    <p class="lead" data-pt="Esta é a versão 0.2. Sem promessa: estes são os próximos passos.">This is version 0.2. No promises: these are the next steps.</p>
+    <p class="lead" data-pt="Esta é a versão 0.3. Sem promessa: estes são os próximos passos.">This is version 0.3. No promises: these are the next steps.</p>
     <ul class="later">
-      <li data-pt="<b>Completar a tela.</b> Depois de encaixar uma janela, sugerir as outras para o espaço que sobrou."><b>Fill the rest.</b> After snapping a window, offer the others for the space that is left.</li>
-      <li data-pt="<b>No botão de maximizar.</b> As divisões ao parar o ponteiro nele, e vizinhas que mudam de tamanho juntas."><b>On the maximize button.</b> The layouts when the pointer rests on it, and neighbors that resize together.</li>
+      <li data-pt="<b>No botão de maximizar.</b> As divisões ao parar o ponteiro nele."><b>On the maximize button.</b> The layouts when the pointer rests on it.</li>
       <li data-pt="<b>Configurações.</b> Ligar, desligar e escolher as divisões sem terminal."><b>Settings.</b> Turn it on and off and choose the layouts without a terminal.</li>
       <li data-pt="<b>Pacotes rpm, deb e Arch.</b>"><b>Packages for rpm, deb and Arch.</b></li>
       <li data-pt="<b>Outros desktops.</b> GNOME, X11, Hyprland e Sway. As divisões já ficam num arquivo comum a todos."><b>Other desktops.</b> GNOME, X11, Hyprland and Sway. The layouts already live in one file that all of them will share.</li>
