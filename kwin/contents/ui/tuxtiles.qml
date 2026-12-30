@@ -253,12 +253,12 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function terminou(w) {
         if (w !== janela) return;
         const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, outras = vizinhas.slice(), onde = escolheu ? raiz.divisoes[divisao].celulas[celula] : null;
-        const qual = divisao, saida = saidaVista;
+        const qual = divisao, qualCelula = celula, saida = saidaVista;
         larga();
         if (!onde) delete celulas[id];
         if (escolheu) {
             encaixa(w, r, onde, outras, inicial);
-            oferece(w, saida, qual);
+            oferece(saida, qual, [qualCelula], [w]);
         } else if (antes) { // saiu do encaixe: volta ao tamanho que tinha
             delete tamanhos[id];
             const g = w.frameGeometry;
@@ -278,12 +278,12 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
 
     // ---- completar o modelo: cada lugar que sobrou mostra as outras janelas, e a escolhida vai para la ----
-    property var oferta: null          // { saida, divisao, feitas: celulas ja resolvidas, recem: a ultima encaixada }
+    property var oferta: null          // { saida, divisao, feitas: celulas ja escolhidas nesta rodada, postas: as janelas delas }
     property int vaga: -1
     property rect ondeVaga: Qt.rect(0, 0, 0, 0)
     property var opcoes: []
-    function oferece(w, saida, d) {
-        oferta = { saida: saida, divisao: d, recem: w };
+    function oferece(saida, d, feitas, postas) {
+        oferta = { saida: saida, divisao: d, feitas: feitas, postas: postas };
         espera.restart();
     }
     function encerra() { espera.stop(); oferta = null; vaga = -1; opcoes = []; }
@@ -292,10 +292,9 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function proxima() {
         if (!oferta || janela || puxada) return encerra();
         acha(oferta.saida);
-        const lista = divisoes[oferta.divisao].celulas, postas = vizinhas.map(w => celulas[String(w.internalId)]);
-        const livre = r => !postas.some(q => Math.max(0, Math.min(r[0] + r[2], q[0] + q[2]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[1] + r[3], q[1] + q[3]) - Math.max(r[1], q[1])) > r[2] * r[3] * .3);
-        const c = lista.findIndex(livre);
-        const outras = KWin.Workspace.stackingOrder.filter(w => serve(w) && !w.minimized && !w.skipTaskbar && mesmoLugar(w, w.output, true) && vizinhas.indexOf(w) < 0 && w !== oferta.recem).reverse();
+        // todo lugar que a pessoa ainda nao escolheu nesta rodada e oferecido, mesmo que uma janela de antes esteja ali
+        const c = divisoes[oferta.divisao].celulas.findIndex((r, i) => oferta.feitas.indexOf(i) < 0);
+        const outras = KWin.Workspace.stackingOrder.filter(w => serve(w) && !w.minimized && !w.skipTaskbar && mesmoLugar(w, w.output, true) && oferta.postas.indexOf(w) < 0).reverse();
         if (c < 0 || !outras.length) return encerra();
         opcoes = outras.slice(0, 12); ondeVaga = lugar(oferta.divisao, c); vaga = c;
     }
@@ -304,7 +303,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         const o = oferta, c = vaga;
         vaga = -1; opcoes = [];
         const r = lugar(o.divisao, c);
-        oferece(w, o.saida, o.divisao);
+        oferece(o.saida, o.divisao, o.feitas.concat(c), o.postas.concat(w));
         encaixa(w, r, divisoes[o.divisao].celulas[c], vizinhas.slice(), w.maximizeMode ? { w: Math.round(util.width * .6), h: Math.round(util.height * .6) } : null);
         KWin.Workspace.activeWindow = w;
     }
@@ -325,7 +324,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         liga(w.interactiveMoveResizeStarted, () => { encerra(); inicial = w.maximizeMode ? null : { w: w.frameGeometry.width, h: w.frameGeometry.height }; if (w.resize) agarra(w); else comecou(w); });
         liga(w.interactiveMoveResizeStepped, g => { if (w === janela) segue(); else if (puxada && puxada.w === w) leva(g); });
         liga(w.interactiveMoveResizeFinished, () => { solta(w); terminou(w); });
-        liga(w.closed, () => { if (oferta && (w === oferta.recem || opcoes.indexOf(w) >= 0)) encerra(); if (w === janela) { janela = null; aberto = false; }
+        liga(w.closed, () => { if (oferta && (oferta.postas.indexOf(w) >= 0 || opcoes.indexOf(w) >= 0)) encerra(); if (w === janela) { janela = null; aberto = false; }
             if (puxada) { if (puxada.w === w) puxada = null; else for (const n in puxada.lados) puxada.lados[n].membros = puxada.lados[n].membros.filter(m => m.j.w !== w); }
             delete tamanhos[String(w.internalId)]; delete celulas[String(w.internalId)]; });
     }
@@ -336,7 +335,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         function onWindowAdded(w) { raiz.cuida(w); }
         function onCursorPosChanged() { raiz.segue(); }
         // clicou em outra janela, trocou de area de trabalho ou mexeu nas telas: a pessoa foi fazer outra coisa
-        function onWindowActivated(w) { if (raiz.oferta && w && w !== raiz.oferta.recem && w.normalWindow) raiz.encerra(); }
+        function onWindowActivated(w) { if (raiz.oferta && w && raiz.oferta.postas.indexOf(w) < 0 && w.normalWindow) raiz.encerra(); }
         function onCurrentDesktopChanged() { raiz.encerra(); }
         function onScreensChanged() { raiz.encerra(); }
     }
@@ -347,11 +346,20 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         visible: raiz.vaga >= 0 && raiz.ondeVaga.width > 0
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         color: "transparent"
-        x: raiz.ondeVaga.x; y: raiz.ondeVaga.y; width: raiz.ondeVaga.width; height: raiz.ondeVaga.height
+        // cobre a area util (menos a barra de tarefas) para um clique fora da grade fecha-la
+        x: raiz.util.x; y: raiz.util.y; width: raiz.util.width; height: raiz.util.height
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: raiz.encerra() }
+        // o lugar que esta sendo preenchido
         Rectangle {
-            anchors.fill: parent; anchors.margins: 6
+            id: marca
+            x: raiz.ondeVaga.x - raiz.util.x + 6; y: raiz.ondeVaga.y - raiz.util.y + 6; width: raiz.ondeVaga.width - 12; height: raiz.ondeVaga.height - 12
+            radius: 16; color: "#40a9b8c9"; border.color: "#80dfe8f2"; border.width: 1
+        }
+        Rectangle {
+            anchors.centerIn: marca
+            width: grade.width + 28; height: grade.height + 54
             radius: 16; color: "#101317"; border.color: "#66aab6c3"; border.width: 1
-            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: raiz.encerra() }
+            MouseArea { anchors.fill: parent } // entre as miniaturas nao faz nada
             Grid {
                 id: grade
                 readonly property int n: raiz.opcoes.length
@@ -359,12 +367,12 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                 readonly property var medida: {
                     let m = { l: 0, a: 0, c: 1 };
                     for (let c = 1; c <= Math.max(1, n); c++) {
-                        const f = Math.ceil(n / c), l = Math.min(320, (parent.width - 28 - (c - 1) * 10) / c, ((parent.height - 28 - (f - 1) * 10) / Math.max(1, f) - 38) / .6);
+                        const f = Math.ceil(n / c), l = Math.min(210, (marca.width * .9 - 28 - (c - 1) * 10) / c, ((marca.height * .9 - 54 - (f - 1) * 10) / Math.max(1, f) - 38) / .6);
                         if (l >= m.l) m = { l: l, a: l * .6 + 38, c: c };
                     }
                     return m;
                 }
-                anchors.centerIn: parent
+                x: 14; y: 40
                 columns: medida.c; spacing: 10
                 Repeater {
                     model: raiz.opcoes
@@ -387,8 +395,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             }
             // o teclado continua com o programa da pessoa (o KWin nao o entrega a esta janela): por isso o X
             Rectangle {
-                anchors { right: parent.right; top: parent.top; margins: 8 }
-                width: 28; height: 28; radius: 14; color: sai.containsMouse ? "#40ffffff" : "#1affffff"
+                anchors { right: parent.right; top: parent.top; margins: 7 }
+                width: 26; height: 26; radius: 13; color: sai.containsMouse ? "#40ffffff" : "#1affffff"
                 Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: "window-close-symbolic"; isMask: true; color: "#eef2f6" }
                 MouseArea { id: sai; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.encerra() }
             }
