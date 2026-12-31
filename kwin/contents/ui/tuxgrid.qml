@@ -564,6 +564,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         inicio = Qt.point(KWin.Workspace.cursorPos.x, KWin.Workspace.cursorPos.y); origem = Qt.point(w.frameGeometry.x, w.frameGeometry.y);
         segue();
     }
+    function firme(novo, antes) { const d = novo - antes; return Math.abs(d) <= 2.5 ? antes : novo - Math.sign(d) * 2.5; }
     function segue() {
         if (!janela) return;
         const p = KWin.Workspace.cursorPos, f = janela.frameGeometry, mexeu = p.x !== inicio.x || p.y !== inicio.y;
@@ -574,9 +575,10 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         util = Qt.rect(u.x, u.y, u.width, u.height);
         if (saida !== saidaVista) { saidaVista = saida; acha(saida); }
         if (toque) { // o ponto e o meio da barra de titulo; com o painel aberto ele anda mais que o dedo, para alcancar as pontas
-            const meioX = f.x + f.width / 2 - g.x, borda = painel.x + 14;
+            // dedo nenhum fica imovel: com o painel aberto, o que ele treme nao passa para a miniatura
+            const agoraX = f.x + f.width / 2 - g.x, agoraY = f.y - g.y + 16, meioX = aberto ? firme(agoraX, passoX) : agoraX, borda = painel.x + 14;
             const x = aberto ? cursor.x + (meioX - passoX) * 1.6 : meioX;
-            cursor = Qt.point(aberto ? Math.max(borda, Math.min(tela.width - borda, x)) : x, f.y - g.y + 16);
+            cursor = Qt.point(aberto ? Math.max(borda, Math.min(tela.width - borda, x)) : x, aberto ? firme(agoraY, cursor.y) : agoraY);
             passoX = meioX;
         } else cursor = Qt.point(p.x - g.x, p.y - g.y);
         const meio = Math.abs(cursor.x - tela.width / 2), folga = aberto ? 60 : 0;
