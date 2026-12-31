@@ -291,8 +291,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function livre() { return !janela && !puxada && !pegada && !acoes && !oferta; }
     function vigiaLinha() {
         if (!livre()) return;
-        const n = naLinha(KWin.Workspace.cursorPos), f = faixas[0];
-        if (faixas.length > 1 || !n !== !f || n && f && (n.a !== f.a || n.b !== f.b || n.x0 !== f.x0 || n.y0 !== f.y0 || n.y1 !== f.y1)) faixas = n ? [n] : [];
+        const p = KWin.Workspace.cursorPos, n = noCruzamento(p, 6) || naLinha(p), f = faixas[0];
+        if (faixas.length > 1 || !n !== !f || n && f && (n.a !== f.a || n.b !== f.b || n.x0 !== f.x0 || n.y0 !== f.y0 || n.y1 !== f.y1 || !n.quatro !== !f.quatro)) faixas = n ? [n] : [];
     }
     function todasAsLinhas() {
         if (!comDedo || !livre()) return;
@@ -303,6 +303,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             const l = naLinha(eixo ? Qt.point(m, x0) : Qt.point(x0, m));
             if (l && l.a === a && l.b === b) n.push(l);
         }
+        // os cruzamentos por ultimo, para ficarem por cima das linhas
+        for (const w1 of w) { const g = w1.frameGeometry, c = noCruzamento(Qt.point(g.x + g.width, g.y + g.height), 1); if (c && c.a === w1) n.push(c); }
         faixas = n;
     }
     // as duas janelas da frente neste ponto se encostam nele?
@@ -324,6 +326,26 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         }
         return null;
     }
+    // o ponto em que quatro janelas se encontram, a ate folga de p. quatro: [cima esquerda, cima direita, baixo esquerda, baixo direita]
+    function noCruzamento(p, folga) {
+        const pilha = KWin.Workspace.stackingOrder, q = [null, null, null, null], perto = (a, b, d) => Math.abs(a - b) <= d;
+        let c = null;
+        for (let k = 0; k < 4; k++) for (let i = pilha.length - 1; i >= 0 && !q[k]; i--) {
+            const w = pilha[i], g = w.frameGeometry, x = k % 2 ? g.x : g.x + g.width, y = k > 1 ? g.y : g.y + g.height;
+            if (!(c ? perto(x, c.x, encosto) && perto(y, c.y, encosto) : perto(x, p.x, folga) && perto(y, p.y, folga)) || !serve(w) || !mesmoLugar(w, w.output) || k && w.output !== q[0].output) continue;
+            q[k] = w; if (!k) c = Qt.point(x, y);
+        }
+        if (q.some(w => !w) || q.every(w => w.tile)) return null;
+        // nada por cima delas neste ponto
+        const d = KWin.Workspace.currentDesktop;
+        for (let i = pilha.length - 1, vistas = 0; i >= 0 && vistas < 4; i--) {
+            const w = pilha[i], g = w.frameGeometry;
+            if (q.indexOf(w) >= 0) { vistas++; continue; }
+            if (w.minimized || w.deleted || w.desktopWindow || w.caption === "TuxGrid" && !String(w.resourceClass) || !w.onAllDesktops && w.desktops.indexOf(d) < 0) continue;
+            if (c.x >= g.x - 5 && c.x <= g.x + g.width + 5 && c.y >= g.y - 5 && c.y <= g.y + g.height + 5) return null;
+        }
+        return { eixo: 0, x0: c.x, y0: c.y, y1: c.y, a: q[0], b: q[1], quatro: q };
+    }
     function fio(w, eixo, p, a, b) {
         const g = w.output.geometry, n = fios.slice();
         telaFio = Qt.rect(g.x, g.y, g.width, g.height);
@@ -335,7 +357,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         const era = antesDePuxar;
         if (!era || era.w !== w) return;
         for (const [nome, eixo, fim] of [["left", 0, 0], ["right", 0, 1], ["top", 1, 0], ["bottom", 1, 1]]) {
-            if (Math.abs(certo[eixo][fim] - pontas(era.g, eixo)[fim]) < 1 && !(pegada && pegada.eixo === eixo && pegada.fim === fim)) continue;
+            if (Math.abs(certo[eixo][fim] - pontas(era.g, eixo)[fim]) < 1 && !(pegada && pegada.lados.some(l => l[0] === eixo && l[1] === fim))) continue;
             let [a, b] = pontas(era.g, 1 - eixo);
             for (const m of puxada && puxada.lados[nome] ? puxada.lados[nome].membros : []) { const q = pontas(m.j.g, 1 - eixo); a = Math.min(a, q[0]); b = Math.max(b, q[1]); }
             fio(w, eixo, certo[eixo][fim], a, b);
@@ -349,23 +371,30 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function aperta(f, p) {
         if (!f || f.a.deleted || f.b.deleted) return;
         faixa = f;
-        const depois = (f.eixo ? p.y : p.x) >= f.x0;
         fios = [null, null];
-        let a = Infinity, b = -Infinity;
-        for (const m of linhaDe(f)) { const q = pontas(m.j.g, 1 - f.eixo); a = Math.min(a, q[0]); b = Math.max(b, q[1]); }
-        pegada = { w: depois ? f.b : f.a, eixo: f.eixo, fim: depois ? 0 : 1, x0: f.x0, de: p, andou: false };
-        fio(f.a, f.eixo, f.x0, a, b);
+        const vao = (l, e) => [Math.min(...l.map(m => pontas(m.j.g, e)[0])), Math.max(...l.map(m => pontas(m.j.g, e)[1]))];
+        if (f.quatro) {
+            const direita = p.x >= f.x0, baixo = p.y >= f.y0, q = f.quatro;
+            pegada = { w: q[(baixo ? 2 : 0) + (direita ? 1 : 0)], lados: [[0, direita ? 0 : 1], [1, baixo ? 0 : 1]], de: p, andou: false };
+            const v = vao(linhaDe({ a: q[0], eixo: 0, x0: f.x0 }), 1), h = vao(linhaDe({ a: q[0], eixo: 1, x0: f.y0 }), 0);
+            fio(q[0], 0, f.x0, v[0], v[1]); fio(q[0], 1, f.y0, h[0], h[1]);
+            return;
+        }
+        const depois = (f.eixo ? p.y : p.x) >= f.x0, v = vao(linhaDe(f), 1 - f.eixo);
+        pegada = { w: depois ? f.b : f.a, lados: [[f.eixo, depois ? 0 : 1]], de: p, andou: false };
+        fio(f.a, f.eixo, f.x0, v[0], v[1]);
     }
     function arrasta(p) {
-        const e = pegada;
-        if (!e || !serve(e.w)) return;
-        const d = e.eixo ? p.y - e.de.y : p.x - e.de.x;
-        if (!e.andou) { if (Math.abs(d) < 4) return; e.andou = true; agarra(e.w); fios = [null, null]; }
-        const n = [pontas(antesDePuxar.g, 0), pontas(antesDePuxar.g, 1)], menor = Math.max(e.eixo ? 80 : 120, e.eixo ? e.w.minSize.height : e.w.minSize.width);
-        const v = n[e.eixo][e.fim] + d, u = pontas(KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, e.w.output, KWin.Workspace.currentDesktop), e.eixo);
-        n[e.eixo][e.fim] = Math.round(e.fim ? Math.min(u[1], Math.max(n[e.eixo][0] + menor, v)) : Math.max(u[0], Math.min(n[e.eixo][1] - menor, v)));
+        const j = pegada;
+        if (!j || !serve(j.w)) return;
+        if (!j.andou) { if (!j.lados.some(l => Math.abs(l[0] ? p.y - j.de.y : p.x - j.de.x) >= 4)) return; j.andou = true; agarra(j.w); fios = [null, null]; }
+        const n = [pontas(antesDePuxar.g, 0), pontas(antesDePuxar.g, 1)], area = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, j.w.output, KWin.Workspace.currentDesktop);
+        for (const [e, fim] of j.lados) {
+            const menor = Math.max(e ? 80 : 120, e ? j.w.minSize.height : j.w.minSize.width), v = n[e][fim] + (e ? p.y - j.de.y : p.x - j.de.x), u = pontas(area, e);
+            n[e][fim] = Math.round(fim ? Math.min(u[1], Math.max(n[e][0] + menor, v)) : Math.max(u[0], Math.min(n[e][1] - menor, v)));
+        }
         const certo = leva(Qt.rect(n[0][0], n[1][0], n[0][1] - n[0][0], n[1][1] - n[1][0])) || n;
-        poe(e.w, certo); realca(e.w, certo);
+        poe(j.w, certo); realca(j.w, certo);
     }
     function largaBorda() {
         const e = pegada;
@@ -373,20 +402,27 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         if (e && e.andou) { solta(e.w); some(150); Qt.callLater(novasFaixas); } else some(900);
     }
     function novasFaixas() { if (pegada) return; faixas = []; if (comDedo) refaz.restart(); }
-    // o que da para fazer com as janelas dos dois lados: o grupo todo, se ele forma um retangulo; senao, so as duas sob o ponteiro
+    function formaRetangulo(a, b, e) { // a e b dividem um retangulo pela linha do eixo e?
+        const i = pontas(a[0].g, e)[0], f = pontas(b[0].g, e)[1], vao = l => [Math.min(...l.map(j => pontas(j.g, 1 - e)[0])), Math.max(...l.map(j => pontas(j.g, 1 - e)[1]))], q = vao(a), t = vao(b);
+        return a.every(j => Math.abs(pontas(j.g, e)[0] - i) <= encosto) && b.every(j => Math.abs(pontas(j.g, e)[1] - f) <= encosto) && Math.abs(q[0] - t[0]) <= encosto && Math.abs(q[1] - t[1]) <= encosto;
+    }
+    // o que da para fazer ali. Numa linha: trocar as duas sob o ponteiro (ou os grupos, se uma delas divide o lado com outras), dividir ao
+    // meio a linha toda e girar as duas. No cruzamento: os lados, cima e baixo, e a diagonal, com as quatro
     function possiveis(f, ponto) {
-        const e = f.eixo, serveGrupo = (a, b) => {
-            const i = pontas(a[0].g, e)[0], fim = pontas(b[0].g, e)[1], vao = l => [Math.min(...l.map(j => pontas(j.g, 1 - e)[0])), Math.max(...l.map(j => pontas(j.g, 1 - e)[1]))], q = vao(a), t = vao(b);
-            return a.every(j => Math.abs(pontas(j.g, e)[0] - i) <= encosto) && b.every(j => Math.abs(pontas(j.g, e)[1] - fim) <= encosto) && Math.abs(q[0] - t[0]) <= encosto && Math.abs(q[1] - t[1]) <= encosto;
-        };
-        const m = linhaDe(f);
-        let a = m.filter(x => x.fim).map(x => x.j), b = m.filter(x => !x.fim).map(x => x.j);
-        if (!serveGrupo(a, b)) { a = [comMedida(f.a)]; b = [comMedida(f.b)]; if (!serveGrupo(a, b)) return null; }
-        const i = pontas(a[0].g, e)[0], fim = pontas(b[0].g, e)[1], minimo = (j, eixo) => Math.max(eixo ? 80 : 120, eixo ? j.w.minSize.height : j.w.minSize.width), c = pontas(a[0].g, 1 - e);
-        const meio = Math.round((i + fim) / 2);
-        return { eixo: e, i: i, x0: f.x0, f: fim, a: a, b: b, ponto: ponto, area: KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, f.a.output, KWin.Workspace.currentDesktop),
-            meio: Math.abs(meio - f.x0) > 2 && a.concat(b).every(j => minimo(j, e) <= (fim - i) / 2),
-            girar: a.length === 1 && b.length === 1 && [a[0], b[0]].every(j => minimo(j, 1 - e) <= (c[1] - c[0]) / 2 && minimo(j, e) <= fim - i) };
+        const area = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, f.a.output, KWin.Workspace.currentDesktop);
+        const c = f.quatro ? f : noCruzamento(ponto, 28);
+        if (c) {
+            const q = c.quatro.map(comMedida);
+            if (formaRetangulo([q[0], q[2]], [q[1], q[3]], 0) && formaRetangulo([q[0], q[1]], [q[2], q[3]], 1))
+                return { quatro: q, eixo: 1, ponto: Qt.point(c.x0, c.y0), area: area, botoes: [["lados", true], ["alturas", true], ["diagonal", true]] };
+            if (f.quatro) return null;
+        }
+        const e = f.eixo, m = linhaDe(f), minimo = (j, eixo) => Math.max(eixo ? 80 : 120, eixo ? j.w.minSize.height : j.w.minSize.width);
+        const ga = m.filter(x => x.fim).map(x => x.j), gb = m.filter(x => !x.fim).map(x => x.j), grupo = formaRetangulo(ga, gb, e), pa = comMedida(f.a), pb = comMedida(f.b), par = formaRetangulo([pa], [pb], e);
+        if (!grupo && !par) return null;
+        const i = pontas(ga[0].g, e)[0], fim = pontas(gb[0].g, e)[1], meio = Math.round((i + fim) / 2), t = pontas(pa.g, 1 - e), cabe = [pa, pb].every(j => minimo(j, 1 - e) <= (t[1] - t[0]) / 2 && minimo(j, e) <= pontas(pb.g, e)[1] - pontas(pa.g, e)[0]);
+        return { eixo: e, x0: f.x0, a: ga, b: gb, pa: pa, pb: pb, par: par, so: ga.length === 1 && gb.length === 1, i: i, f: fim, ponto: ponto, area: area,
+            botoes: [[e ? "alturas" : "lados", true], ["meio", grupo && Math.abs(meio - f.x0) > 2 && ga.concat(gb).every(j => minimo(j, e) <= (fim - i) / 2)], ["girar", par && cabe]] };
     }
     function abreAcoes(p) {
         const f = faixa;
@@ -397,33 +433,50 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         apaga.stop(); acoes = n; Qt.callLater(novasFaixas);
     }
     function fechaAcoes() { if (acoes) { acoes = null; some(150); Qt.callLater(novasFaixas); } }
+    function celulaDe(j) { return celulas[String(j.w.internalId)]; }
+    // os dois grupos trocam de lado, cada janela com o tamanho que tem
+    function trocaGrupos(a, b, x0, e) {
+        const tem = a.concat(b).every(celulaDe), vai = pontas(b[0].g, e)[1] - x0, vem = x0 - pontas(a[0].g, e)[0], fa = tem ? celulaDe(a[0])[e + 2] : 0, fb = tem ? celulaDe(b[0])[e + 2] : 0;
+        for (const [l, d, fr] of [[a, vai, fb], [b, -vem, -fa]]) for (const j of l) {
+            const g = j.g; j.g = Qt.rect(g.x + (e ? 0 : d), g.y + (e ? d : 0), g.width, g.height);
+            if (tem) { const c = celulaDe(j).slice(); c[e] += fr; celulas[String(j.w.internalId)] = c; }
+        }
+    }
     function faz(qual) {
-        const n = acoes, e = n ? n.eixo : 0;
+        const n = acoes;
         if (!n) return;
         fechaAcoes();
-        if (n.a.concat(n.b).some(j => !j.w || j.w.deleted || !serve(j.w))) return;
-        for (const j of n.a.concat(n.b)) if (j.w.tile) j.w.tile = null;
-        const ce = j => celulas[String(j.w.internalId)], todosTem = n.a.concat(n.b).every(ce);
-        if (qual === "trocar") {
-            const vai = n.f - n.x0, vem = n.x0 - n.i, muda = (l, d, fr) => { for (const j of l) { const q = [pontas(j.g, 0), pontas(j.g, 1)]; q[e] = [q[e][0] + d, q[e][1] + d]; poe(j.w, q); if (todosTem) { const c = ce(j).slice(); c[e] += fr; celulas[String(j.w.internalId)] = c; } } };
-            const fa = todosTem ? ce(n.a[0])[e + 2] : 0, fb = todosTem ? ce(n.b[0])[e + 2] : 0;
-            muda(n.a, vai, fb); muda(n.b, -vem, -fa);
+        const todas = n.quatro || n.a.concat(n.b), e = n.eixo;
+        if (todas.some(j => !j.w || j.w.deleted || !serve(j.w))) return;
+        for (const j of todas) if (j.w.tile) j.w.tile = null;
+        const muda = [];
+        if (n.quatro) {
+            const q = n.quatro, x0 = pontas(q[0].g, 0)[1], y0 = pontas(q[0].g, 1)[1];
+            if (qual !== "alturas") trocaGrupos([q[0], q[2]], [q[1], q[3]], x0, 0);
+            if (qual !== "lados") trocaGrupos([q[0], q[1]], [q[2], q[3]], y0, 1);
+            muda.push(...q);
         } else if (qual === "meio") {
             const m = Math.round((n.i + n.f) / 2);
             for (const [l, fim] of [[n.a, 1], [n.b, 0]]) for (const j of l) { const q = [pontas(j.g, 0), pontas(j.g, 1)]; q[e][fim] = m; poe(j.w, q); }
-        } else {
-            const o = 1 - e, c = pontas(n.a[0].g, o), m = Math.round((c[0] + c[1]) / 2), A = todosTem ? ce(n.a[0]) : null, B = todosTem ? ce(n.b[0]) : null;
-            for (const [j, k] of [[n.a[0], 0], [n.b[0], 1]]) {
-                const q = []; q[e] = [n.i, n.f]; q[o] = k ? [m, c[1]] : [c[0], m]; poe(j.w, q);
-                if (todosTem) { const r = []; r[e] = A[e]; r[e + 2] = A[e + 2] + B[e + 2]; r[o] = A[o] + k * A[o + 2] / 2; r[o + 2] = A[o + 2] / 2; celulas[String(j.w.internalId)] = r; }
+        } else if (qual === "girar") {
+            const o = 1 - e, c = pontas(n.pa.g, o), i = pontas(n.pa.g, e)[0], f = pontas(n.pb.g, e)[1], m = Math.round((c[0] + c[1]) / 2), A = celulaDe(n.pa), B = celulaDe(n.pb);
+            for (const [j, k] of [[n.pa, 0], [n.pb, 1]]) {
+                const q = []; q[e] = [i, f]; q[o] = k ? [m, c[1]] : [c[0], m]; poe(j.w, q);
+                if (A && B) { const r = []; r[e] = A[e]; r[e + 2] = A[e + 2] + B[e + 2]; r[o] = A[o] + k * A[o + 2] / 2; r[o + 2] = A[o + 2] / 2; celulas[String(j.w.internalId)] = r; }
             }
+        } else if (n.so || !n.par) { trocaGrupos(n.a, n.b, n.x0, e); muda.push(...todas); }
+        else { // a linha continua com as outras: as duas so trocam de lugar
+            const A = celulaDe(n.pa), B = celulaDe(n.pb), g = n.pa.g;
+            if (A && B) { celulas[String(n.pa.w.internalId)] = B; celulas[String(n.pb.w.internalId)] = A; }
+            n.pa.g = n.pb.g; n.pb.g = g; muda.push(n.pa, n.pb);
         }
+        for (const j of muda) poe(j.w, [pontas(j.g, 0), pontas(j.g, 1)]);
     }
-    readonly property var nomes: ({ en: ["Swap sides", "Split in half", "Rotate"], pt: ["Trocar lados", "Dividir ao meio", "Girar"], es: ["Cambiar lados", "Dividir a la mitad", "Girar"], fr: ["Inverser", "Partager en deux", "Pivoter"],
-        de: ["Seiten tauschen", "Halbieren", "Drehen"], it: ["Scambia i lati", "Dividi a metà", "Ruota"], nl: ["Omwisselen", "Halveren", "Draaien"], pl: ["Zamień strony", "Podziel na pół", "Obróć"],
-        ru: ["Поменять местами", "Разделить пополам", "Повернуть"], uk: ["Поміняти місцями", "Поділити навпіл", "Повернути"], tr: ["Yer değiştir", "Ortadan böl", "Döndür"], id: ["Tukar sisi", "Bagi dua", "Putar"],
-        vi: ["Đổi bên", "Chia đôi", "Xoay"], ar: ["تبديل الجانبين", "تقسيم بالنصف", "تدوير"], hi: ["जगह बदलें", "आधा बाँटें", "घुमाएँ"], ja: ["左右を入れ替え", "半分に分割", "回転"], ko: ["자리 바꾸기", "반으로 나누기", "회전"], zh: ["交换位置", "平分", "旋转"] })
-    function nome(i) { return (nomes[Qt.locale().name.slice(0, 2)] || nomes.en)[i]; }
+    readonly property var nomes: ({ en: ["Swap sides", "Split in half", "Rotate", "Swap top and bottom", "Swap diagonally"], pt: ["Trocar lados", "Dividir ao meio", "Girar", "Trocar cima e baixo", "Trocar na diagonal"], es: ["Cambiar lados", "Dividir a la mitad", "Girar", "Cambiar arriba y abajo", "Cambiar en diagonal"], fr: ["Inverser les côtés", "Partager en deux", "Pivoter", "Inverser haut et bas", "Inverser en diagonale"],
+        de: ["Seiten tauschen", "Halbieren", "Drehen", "Oben und unten tauschen", "Diagonal tauschen"], it: ["Scambia i lati", "Dividi a metà", "Ruota", "Scambia sopra e sotto", "Scambia in diagonale"], nl: ["Zijden omwisselen", "Halveren", "Draaien", "Boven en onder omwisselen", "Diagonaal omwisselen"], pl: ["Zamień strony", "Podziel na pół", "Obróć", "Zamień górę z dołem", "Zamień po przekątnej"],
+        ru: ["Поменять стороны", "Разделить пополам", "Повернуть", "Поменять верх и низ", "Поменять по диагонали"], uk: ["Поміняти сторони", "Поділити навпіл", "Повернути", "Поміняти верх і низ", "Поміняти по діагоналі"], tr: ["Yanları değiştir", "Ortadan böl", "Döndür", "Üst ve altı değiştir", "Çapraz değiştir"], id: ["Tukar sisi", "Bagi dua", "Putar", "Tukar atas dan bawah", "Tukar diagonal"],
+        vi: ["Đổi bên", "Chia đôi", "Xoay", "Đổi trên và dưới", "Đổi chéo"], ar: ["تبديل الجانبين", "تقسيم بالنصف", "تدوير", "تبديل الأعلى والأسفل", "تبديل قطري"], hi: ["बाएँ-दाएँ बदलें", "आधा बाँटें", "घुमाएँ", "ऊपर-नीचे बदलें", "तिरछा बदलें"], ja: ["左右を入れ替え", "半分に分割", "回転", "上下を入れ替え", "対角に入れ替え"], ko: ["좌우 바꾸기", "반으로 나누기", "회전", "위아래 바꾸기", "대각선으로 바꾸기"], zh: ["交换左右", "平分", "旋转", "交换上下", "对角交换"] })
+    function nome(qual) { return (nomes[Qt.locale().name.slice(0, 2)] || nomes.en)[["lados", "meio", "girar", "alturas", "diagonal"].indexOf(qual)]; }
 
     function serve(w) { return w && w.normalWindow && w.moveable && w.resizeable && !w.fullScreen && !w.specialWindow; }
 
@@ -537,8 +590,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         liga(w.interactiveMoveResizeStarted, () => { encerra(); inicial = w.maximizeMode ? null : { w: w.frameGeometry.width, h: w.frameGeometry.height }; faixas = []; if (w.resize) { fios = [null, null]; agarra(w); } else comecou(w); });
         liga(w.interactiveMoveResizeStepped, g => { if (w === janela) segue(); else if (w.resize) { const c = puxada && puxada.w === w ? leva(g) : null; realca(w, c || [pontas(g, 0), pontas(g, 1)]); } });
         liga(w.interactiveMoveResizeFinished, () => { if (janela === w) comDedo = toque; solta(w); terminou(w); some(150); refaz.restart(); });
-        liga(w.closed, () => { if (faixas.some(f => f.a === w || f.b === w)) { pegada = null; some(150); Qt.callLater(novasFaixas); }
-            if (acoes && acoes.a.concat(acoes.b).some(j => j.w === w)) fechaAcoes();
+        liga(w.closed, () => { if (faixas.some(f => f.a === w || f.b === w || f.quatro && f.quatro.indexOf(w) >= 0)) { pegada = null; some(150); Qt.callLater(novasFaixas); }
+            if (acoes && (acoes.quatro || acoes.a.concat(acoes.b)).some(j => j.w === w)) fechaAcoes();
             if (oferta && (oferta.postas.indexOf(w) >= 0 || opcoes.indexOf(w) >= 0)) encerra(); if (w === janela) { janela = null; aberto = false; }
             if (puxada) { if (puxada.w === w) puxada = null; else for (const n in puxada.lados) puxada.lados[n].membros = puxada.lados[n].membros.filter(m => m.j.w !== w); }
             delete tamanhos[String(w.internalId)]; delete celulas[String(w.internalId)]; });
@@ -567,11 +620,13 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             visible: true
             flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
             color: "transparent"
-            x: modelData.eixo ? modelData.y0 : modelData.x0 - folga; y: modelData.eixo ? modelData.x0 - folga : modelData.y0
-            width: modelData.eixo ? modelData.y1 - modelData.y0 : 2 * folga; height: modelData.eixo ? 2 * folga : modelData.y1 - modelData.y0
+            readonly property bool cruz: !!modelData.quatro
+            readonly property int lado: raiz.comDedo ? 16 : 6
+            x: cruz ? modelData.x0 - lado : modelData.eixo ? modelData.y0 : modelData.x0 - folga; y: cruz ? modelData.y0 - lado : modelData.eixo ? modelData.x0 - folga : modelData.y0
+            width: cruz ? 2 * lado : modelData.eixo ? modelData.y1 - modelData.y0 : 2 * folga; height: cruz ? 2 * lado : modelData.eixo ? 2 * folga : modelData.y1 - modelData.y0
             MouseArea {
                 anchors.fill: parent
-                cursorShape: alca.modelData.eixo ? Qt.SplitVCursor : Qt.SplitHCursor
+                cursorShape: alca.cruz ? Qt.SizeAllCursor : alca.modelData.eixo ? Qt.SplitVCursor : Qt.SplitHCursor
                 function p(m) { return Qt.point(alca.x + m.x, alca.y + m.y); }
                 onPressed: m => raiz.aperta(alca.modelData, p(m))
                 onPositionChanged: m => { if (pressed) raiz.arrasta(p(m)); }
@@ -612,7 +667,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         readonly property var n: raiz.acoes
         property var u: Qt.rect(0, 0, 1, 1)
         property point ponto: Qt.point(0, 0)
-        property int eixo: 0
+        property int eixo: 0   // o painel acompanha a borda: em pe na vertical, deitado na horizontal e no cruzamento
         onNChanged: if (n) { u = n.area; ponto = n.ponto; eixo = n.eixo; }
         visible: n !== null
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
@@ -626,36 +681,51 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             width: linhaBotoes.width + 16; height: linhaBotoes.height + 16
             radius: raiz.v.grade_r; color: raiz.cor("grade", "grade_o"); border.color: raiz.cor("grade_b", "grade_bo"); border.width: raiz.v.grade_l
             MouseArea { anchors.fill: parent }
-            Row {
+            Grid {
                 id: linhaBotoes
-                x: 8; y: 8; spacing: 4
+                x: 8; y: 8; spacing: 4; columns: menuBorda.eixo ? 3 : 1; horizontalItemAlignment: Grid.AlignHCenter
+                readonly property real largo: { let m = 92; for (let i = 0; i < children.length; i++) m = Math.max(m, children[i].quer || 0); return m; }
                 Repeater {
-                    model: menuBorda.visible ? ["trocar", "meio", "girar"] : []  // refeitos a cada vez: escondidos, guardariam o destaque
+                    model: menuBorda.visible && raiz.acoes ? raiz.acoes.botoes : []  // refeitos a cada vez: escondidos, guardariam o destaque
                     Rectangle {
                         id: botao
-                        required property string modelData
-                        required property int index
-                        readonly property bool pode: raiz.acoes !== null && (index === 0 || raiz.acoes[modelData])
-                        // em_pe: as duas janelas do desenho ficam lado a lado
-                        readonly property bool em_pe: (menuBorda.eixo === 0) !== (index === 2)
-                        width: Math.max(92, letra.implicitWidth + 20); height: 74
+                        required property var modelData
+                        readonly property string qual: modelData[0]
+                        readonly property bool pode: modelData[1]
+                        readonly property bool cruz: raiz.acoes !== null && !!raiz.acoes.quatro
+                        readonly property real quer: letra.implicitWidth + 20
+                        readonly property bool deitadas: qual === "girar" ? !menuBorda.eixo : menuBorda.eixo // as janelas do desenho, uma sobre a outra
+                        readonly property color apagada: raiz.escuro ? "#59eef2f6" : "#5914181d"
+                        width: linhaBotoes.largo; height: 74
                         radius: Math.max(4, raiz.v.grade_r - 6); opacity: pode ? 1 : .35
                         color: sobreBotao.containsMouse && pode ? Qt.alpha(raiz.v.acesa, .25) : "transparent"
                         Item {
-                            anchors.horizontalCenter: parent.horizontalCenter; y: 12; width: 44; height: 28
-                            Rectangle { width: botao.em_pe ? 21 : 44; height: botao.em_pe ? 28 : 13; radius: 4; color: botao.index === 0 ? raiz.v.acesa : raiz.escuro ? "#59eef2f6" : "#5914181d" }
-                            Rectangle { x: botao.em_pe ? 23 : 0; y: botao.em_pe ? 0 : 15; width: botao.em_pe ? 21 : 44; height: botao.em_pe ? 28 : 13; radius: 4; color: botao.index === 0 ? (raiz.escuro ? "#59eef2f6" : "#5914181d") : raiz.escuro ? "#59eef2f6" : "#5914181d" }
-                            Rectangle { visible: botao.index === 1; anchors.centerIn: parent; width: botao.em_pe ? 3 : 48; height: botao.em_pe ? 34 : 3; radius: 1.5; color: raiz.v.acesa }
+                            id: desenhoAcao
+                            anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: 46; height: 32
+                            Repeater {
+                                model: botao.cruz ? 4 : 2
+                                Rectangle {
+                                    required property int index
+                                    readonly property bool col: botao.cruz || !botao.deitadas   // divide a largura
+                                    readonly property bool lin: botao.cruz || botao.deitadas    // divide a altura
+                                    readonly property int c: botao.cruz ? index % 2 : col ? index : 0
+                                    readonly property int l: botao.cruz ? index >> 1 : lin ? index : 0
+                                    width: col ? 22 : 46; height: lin ? 15 : 32; x: c * 24; y: l * 17; radius: 4
+                                    color: (botao.qual === "lados" ? c === 0 : botao.qual === "alturas" ? l === 0 : botao.qual === "diagonal" && c === l) ? raiz.v.acesa : botao.apagada
+                                }
+                            }
+                            Rectangle { visible: botao.qual === "meio"; anchors.centerIn: parent; width: botao.deitadas ? 52 : 3; height: botao.deitadas ? 3 : 38; radius: 1.5; color: raiz.v.acesa }
                             Shape {
-                                visible: botao.index !== 1; anchors.centerIn: parent; width: 24; height: 24; preferredRendererType: Shape.CurveRenderer
+                                visible: botao.qual !== "meio"; anchors.centerIn: parent; width: 24; height: 24; preferredRendererType: Shape.CurveRenderer
+                                rotation: botao.qual === "alturas" ? 90 : 0
                                 ShapePath {
                                     fillColor: "transparent"; strokeColor: raiz.escuro ? "#ffffff" : "#14181d"; strokeWidth: 2; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-                                    PathSvg { path: botao.index === 0 ? "M4 8.500H20M16.500 5L20 8.500L16.500 12M20 15.500H4M7.500 12L4 15.500L7.500 19" : "M18.500 9.200A7.300 7.300 0 1 0 19.300 12.500M19.200 4.500V9.500H14.200" }
+                                    PathSvg { path: botao.qual === "girar" ? "M18.500 9.200A7.300 7.300 0 1 0 19.300 12.500M19.200 4.500V9.500H14.200" : botao.qual === "diagonal" ? "M5.500 5.500L18.500 18.500M5.500 10.500V5.500H10.500M18.500 13.500V18.500H13.500" : "M4 8.500H20M16.500 5L20 8.500L16.500 12M20 15.500H4M7.500 12L4 15.500L7.500 19" }
                                 }
                             }
                         }
-                        Text { id: letra; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 9 } text: raiz.nome(botao.index); font.pixelSize: 12; color: raiz.escuro ? "#eef2f6" : "#14181d" }
-                        MouseArea { id: sobreBotao; anchors.fill: parent; hoverEnabled: true; cursorShape: botao.pode ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: if (botao.pode) Qt.callLater(raiz.faz, botao.modelData) }
+                        Text { id: letra; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 9 } text: raiz.nome(botao.qual); font.pixelSize: 12; color: raiz.escuro ? "#eef2f6" : "#14181d" }
+                        MouseArea { id: sobreBotao; anchors.fill: parent; hoverEnabled: true; cursorShape: botao.pode ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: if (botao.pode) Qt.callLater(raiz.faz, botao.qual) }
                     }
                 }
             }
