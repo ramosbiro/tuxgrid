@@ -330,7 +330,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function acende(f) {
         if (!f || f.a.deleted || f.b.deleted) return;
         const vao = (l, e) => [Math.min(...l.map(m => pontas(m.j.g, e)[0])), Math.max(...l.map(m => pontas(m.j.g, e)[1]))];
-        if (marcada !== f) { marcada = f; temAcoes = possiveis(f, centro(f)) !== null; }
+        if (marcada !== f) { aparencia(); marcada = f; temAcoes = possiveis(f, centro(f)) !== null; }
         fios = [null, null];
         if (f.quatro) {
             const q = f.quatro, v = vao(linhaDe({ a: q[0], eixo: 0, x0: f.x0 }), 1), h = vao(linhaDe({ a: q[0], eixo: 1, x0: f.y0 }), 0);
@@ -726,7 +726,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
         color: "transparent"
         x: raiz.telaFio.x; y: raiz.telaFio.y; width: raiz.telaFio.width; height: raiz.telaFio.height
-        component Fio: Rectangle {
+        component Fio: Item {   // so um risco, que se abre em volta dos pontos
             property int eixo: 0
             readonly property var l: raiz.fios[eixo]
             property var ultimo: null
@@ -735,10 +735,22 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             readonly property real tam: ultimo ? Math.max(0, ultimo.b - ultimo.a - 16) : 0
             x: ultimo ? (eixo ? comeco : ultimo.p - 5) - raiz.telaFio.x : 0; y: ultimo ? (eixo ? ultimo.p - 5 : comeco) - raiz.telaFio.y : 0
             width: eixo ? tam : 10; height: eixo ? 10 : tam
-            radius: 5; color: Qt.alpha(raiz.v.acesa, .22)
             opacity: raiz.aceso && l ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
-            Rectangle { anchors.centerIn: parent; width: parent.eixo ? parent.width - 6 : 4; height: parent.eixo ? 4 : parent.height - 6; radius: 2; color: raiz.v.acesa }
+            readonly property bool abre: pegador.f !== null && pegador.opacity > 0 && (pegador.cruz || pegador.f.eixo === eixo)
+            readonly property real vao: abre ? pegador.longo / 2 - .5 : 0
+            readonly property real corte: abre ? Math.max(0, Math.min(tam, (eixo ? pegador.px : pegador.py) - comeco)) : tam / 2
+            Repeater {
+                model: 2
+                Rectangle {
+                    required property int index
+                    readonly property real de: index ? parent.corte + parent.vao : 0
+                    readonly property real ate: index ? parent.tam : parent.corte - parent.vao
+                    x: parent.eixo ? de : 4; y: parent.eixo ? 4 : de
+                    width: parent.eixo ? Math.max(0, ate - de) : 2; height: parent.eixo ? 2 : Math.max(0, ate - de)
+                    color: raiz.v.acao_b
+                }
+            }
         }
         Fio { id: em_pe; eixo: 0 }
         Fio { id: deitada; eixo: 1 }
@@ -758,15 +770,14 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             readonly property real py: f && (cruz || f.eixo) && deitada.ultimo ? deitada.ultimo.p : meio.y
             x: px - raiz.telaFio.x - width / 2; y: py - raiz.telaFio.y - height / 2; width: cruz ? 28 : 18; height: longo
             rotation: f && f.eixo ? 90 : 0
-            opacity: ha ? 1 : 0; scale: ha ? 1 : .7
+            opacity: ha ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-            Rectangle { visible: pegador.cruz; anchors.fill: parent; radius: width / 2; color: raiz.v.acesa }
+            Rectangle { visible: pegador.cruz; anchors.fill: parent; radius: width / 2; color: raiz.cor("grade", "grade_o"); border.width: 1.5; border.color: raiz.v.acao_b; antialiasing: true }
             Shape {
                 visible: !pegador.cruz; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeWidth: -1; fillColor: raiz.v.acesa
-                    PathSvg { readonly property real l: pegador.longo; readonly property real c: Math.min(18, l / 4); path: `M7 0C7 ${c * .55} 1 ${c * .5} 1 ${c}V${l - c}C1 ${l - c * .5} 7 ${l - c * .55} 7 ${l}H11C11 ${l - c * .55} 17 ${l - c * .5} 17 ${l - c}V${c}C17 ${c * .5} 11 ${c * .55} 11 0Z` }
+                    strokeWidth: 1.5; strokeColor: raiz.v.acao_b; fillColor: raiz.cor("grade", "grade_o"); joinStyle: ShapePath.RoundJoin
+                    PathSvg { readonly property real l: pegador.longo; readonly property real c: Math.min(18, l / 4); path: `M9 0C9 ${c * .6} 1 ${c * .45} 1 ${c}V${l - c}C1 ${l - c * .45} 9 ${l - c * .6} 9 ${l}C9 ${l - c * .6} 17 ${l - c * .45} 17 ${l - c}V${c}C17 ${c * .45} 9 ${c * .6} 9 0Z` }
                 }
             }
             Repeater {
@@ -774,7 +785,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                 Rectangle {
                     required property int index
                     readonly property real d: (index - 1) * (pegador.cruz ? 7 : Math.min(11, pegador.longo / 6))
-                    width: 4; height: 4; radius: 2; color: raiz.tinta(raiz.v.acesa) === "#eef2f6" ? "#ffffff" : "#14181d"
+                    width: 4; height: 4; radius: 2; color: raiz.tinta(raiz.v.grade)
                     x: (pegador.width - 4) / 2 + (pegador.cruz ? d : 0); y: (pegador.height - 4) / 2 + (pegador.cruz ? 0 : d)
                 }
             }
