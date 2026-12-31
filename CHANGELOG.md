@@ -4,9 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## 0.5.0 (unreleased)
 
-- **Highlighted border.** The whole line between the windows lights up as soon as you press it, and follows the drag.
-- **Double click the line** (or tap it twice) for its actions, in a panel that follows the border. On an upright border it stands up: **Swap sides**, **Split in half** and **Rotate**. On a lying one it lies down, and the swap is between top and bottom.
-- **Where four windows meet**, two clicks swap the sides, top and bottom, or diagonally, all four at once. Dragging that point resizes them all.
+- **The border shows a handle.** With the pointer on it, the line between two windows lights up, gets thicker, and widens in the middle around three dots. Hold and drag anywhere on it, the dots too, to resize. Click the dots for the actions, in a panel that follows the border: on an upright one it stands up, with **Swap sides**, **Split in half** and **Rotate**; on a lying one it lies down, and the swap is between top and bottom.
+- **Where four windows meet** the handle is round, and swaps the sides, top and bottom, or diagonally, all four at once. Dragging that point resizes them all.
 - **The panels of the borders dress as the windows**: color, opacity, border, corners and glass follow the mode in use in TuxStyle, live. The cards in them stay whole, in the two colors of the icons. In the program, **Borders** turns this off and gives them a look of their own.
 - **Borders with the finger.** On a touch screen the line between two windows is now easy to grab.
 

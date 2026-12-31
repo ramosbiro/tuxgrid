@@ -36,7 +36,7 @@ Atualização automática: verifica aqui, a cada hora, se há uma versão nova. 
 Esta é a versão 0.4. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
 
 - As divisões no botão de maximizar.
-- Borda em destaque: a linha entre as janelas acende enquanto você arrasta, e dois cliques trocam os lados.
+- Borda em destaque: a linha entre as janelas acende sob o ponteiro e mostra três pontos; arraste para redimensionar, clique nos pontos para trocar, dividir ou girar.
 - Pacotes rpm, deb e Arch.
 - Outros desktops: GNOME, X11, Hyprland e Sway.
 

@@ -36,7 +36,7 @@ Updates are automatic: it checks here for a new version every hour. `./instalar.
 This is version 0.4. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
 
 - The layouts on the maximize button.
-- Highlighted border: the line between the windows lights up as you drag it, and a double click swaps the sides.
+- Highlighted border: the line between the windows lights up under the pointer and shows three dots; drag it to resize, click the dots to swap, split or rotate.
 - Packages for rpm, deb and Arch.
 - Other desktops: GNOME, X11, Hyprland and Sway.
 
