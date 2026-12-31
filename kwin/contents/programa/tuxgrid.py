@@ -7,11 +7,13 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 NOME, ID, SCRIPT = "TuxGrid", "io.github.ramosbiro.TuxGrid", "tuxgrid"
 AQUI = os.path.dirname(os.path.realpath(__file__))
 PAGINA = os.path.join(AQUI, "pagina")
 POLITICA = "default-src app:; style-src app: 'unsafe-inline'; img-src app: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+APOIO = "https://ramosbiro.github.io/apoio/"
 COR = re.compile(r"#[0-9a-f]{6}")
 LIMITES = {"segue": (0, 1), "tamanho": (56, 130), "o": (0, 100), "bo": (0, 100), "v": (0, 100), "l": (0, 6), "r": (0, 28)}
 
@@ -86,6 +88,19 @@ def liga(sim):
     if not sim:
         kwin("/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", SCRIPT)
     kwin("/KWin", "org.kde.KWin", "reconfigure")
+
+
+def convida(agora=None):
+    """Uma vez so, depois de duas semanas de uso."""
+    chave = ("--file", "kwinrc", "--group", "Script-" + SCRIPT, "--key")
+    desde, agora = roda("kreadconfig6", *chave, "Desde"), int(agora or time.time())
+    if not desde.isdigit():
+        roda("kwriteconfig6", *chave, "Desde", str(agora))
+        return False
+    if roda("kreadconfig6", *chave, "Convidado") or agora - int(desde) < 15 * 86400:
+        return False
+    roda("kwriteconfig6", *chave, "Convidado", "1")
+    return roda("kreadconfig6", *chave, "Convidado") == "1"  # se nao ficou guardado, nao pergunta: perguntaria sempre
 
 
 def textos():
@@ -193,12 +208,14 @@ def main():
             except (ValueError, KeyError, TypeError):
                 return
             if faz == "comeca":
-                self.diz(textos=textos(), v=le(), padrao=PADRAO, divisoes=NUCLEO["divisoes"], ligado=ligado(), versao=versao(), nome=NOME, modo=modo(), papel=papel())
+                self.diz(textos=textos(), v=le(), padrao=PADRAO, divisoes=NUCLEO["divisoes"], ligado=ligado(), versao=versao(), nome=NOME, modo=modo(), papel=papel(), convite=convida())
             elif faz == "grava":  # o KWin rele tudo a cada aviso: um so, quando a mao para
                 self.novo = o_que.get("v")
                 if self.espera:
                     GLib.source_remove(self.espera)
                 self.espera = GLib.timeout_add(450, self.ja)
+            elif faz == "apoio":
+                Gtk.show_uri_on_window(self.janela, APOIO, Gdk.CURRENT_TIME)
             elif faz == "liga":
                 liga(bool(o_que.get("sim")))
 

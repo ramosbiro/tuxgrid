@@ -2,6 +2,10 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.5.3 (2026-12-31)
+
+- A heart in the program opens the page to support the project, for whoever wishes to. After two weeks of use it asks once, and never again.
+
 ## 0.5.2 (2026-12-31)
 
 - **With the finger, the layout that lights up is the one under the finger**, wherever the window was held. Before, the panel followed the middle of the title bar.

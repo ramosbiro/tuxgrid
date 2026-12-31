@@ -7,6 +7,7 @@ const pede = window.demo || (o => window.webkit.messageHandlers.app.postMessage(
 const faz = (tipo, com = {}, ...dentro) => { const e = Object.assign(document.createElement(tipo), com); e.append(...dentro.filter(Boolean)); return e; };
 const desenho = d => { const e = document.createElement("template"); e.innerHTML = `<svg viewBox="0 0 24 24">${d}</svg>`; return e.content.firstChild; };
 const DESENHOS = {
+  amor: '<path d="M19.500 12.572 12 20l-7.500-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.500 6.572"/>',
   modelos: '<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/>', painel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10"/>',
   cards: '<rect x="3" y="6" width="18" height="12" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><rect x="13" y="9" width="5" height="6" rx="1"/>', destino: '<rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="3 3"/><path d="M12 8v7m-3-3 3 3 3-3"/>',
   completar: '<rect x="3" y="4" width="7" height="16" rx="2"/><path d="M17.5 9v6M14.5 12h6"/>', desfaz: '<path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>', refaz: '<path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/>' };
@@ -67,7 +68,7 @@ const borda = (k, junto) => [cor(k + "_b", junto ? t("borda") : t("cor")), barra
 const tudo = (k, vidro) => [[t("fundo"), () => fundo(k, vidro)], [t("borda"), () => borda(k)]], junto = k => () => [...fundo(k, false, true), ...borda(k, true)];
 /* guia: [nome da parte, o que ela mostra] */
 const GUIAS = {
-  modelos: () => [["", () => [modelos()]]],
+  modelos: () => [["", () => [modelos(), apoio()]]],
   painel: () => [...tudo("painel", true), [t("tamanho"), () => [barra("tamanho", t("tamanho"), 56, 130, " px")]], [t("linha"), () => [cor("risco", t("cor")), barra("risco_o", t("opacidade"), 0, 100, "%")]]],
   cards: () => [[t("cards"), junto("card")], [t("interno"), junto("celula")], [t("selecionado"), junto("acesa")]],
   destino: () => tudo("alvo", true),
@@ -80,6 +81,14 @@ function chave() {
   return faz("div", { className: "cartao" }, rotulo, faz("p", { className: "nota", textContent: t("igual_nota") }));
 }
 const celulas = (d, dentro) => d.celulas.map(([x, y, l, a]) => faz("i", { style: `left:calc(${x * 100}% + ${dentro}px);top:calc(${y * 100}% + ${dentro}px);width:calc(${l * 100}% - ${2 * dentro}px);height:calc(${a * 100}% - ${2 * dentro}px)` }));
+const apoiar = () => pede({ faz: "apoio" });
+const apoio = () => faz("div", { className: "cartao amor" }, desenho(DESENHOS.amor), faz("div", {}, faz("h2", { textContent: t("apoio") }), faz("p", { className: "nota", textContent: t("apoio_nota") })), faz("button", { textContent: t("apoiar"), onclick: apoiar }));
+/* perguntado uma vez so, depois de semanas de uso */
+function convida() {
+  const caixa = $("convite"), fecha = () => { caixa.hidden = true; }, nao = faz("button", { textContent: t("nao_obrigado"), onclick: fecha });
+  caixa.replaceChildren(faz("div", { className: "amor" }, desenho(DESENHOS.amor), faz("h2", { textContent: t("apoio_pergunta") }), faz("p", { className: "nota", textContent: t("apoio_nota") }), faz("div", { className: "respostas" }, nao, faz("button", { textContent: t("apoiar"), onclick: () => { apoiar(); fecha(); } }))));
+  caixa.hidden = false; nao.focus();
+}
 function modelos() {
   const caixa = faz("div", { className: "modelos" });
   E.divisoes.forEach(d => { const fora = E.v.fora.includes(d.id), b = faz("button", { ariaLabel: d.id }, faz("span", {}, ...celulas(d, 1.5))); b.ariaPressed = !fora; b.disabled = !fora && E.v.fora.length === E.divisoes.length - 1; b.onclick = () => muda({ fora: fora ? E.v.fora.filter(i => i !== d.id) : [...E.v.fora, d.id] }); caixa.append(b); });
@@ -128,6 +137,7 @@ window.recebe = o => {
   $("chave").firstElementChild.textContent = t("ligado"); const c = $("chave").querySelector("input"); c.checked = E.ligado; c.onchange = () => pede({ faz: "liga", sim: c.checked });
   for (const [id, nome, ...onde] of [["desfaz", "desfazer", antes, depois], ["refaz", "refazer", depois, antes]]) { $(id).replaceChildren(desenho(DESENHOS[id])); $(id).title = $(id).ariaLabel = t(nome); $(id).onclick = () => volta(...onde); }
   $("tudo").onclick = () => { ultima = 0; muda(JSON.parse(JSON.stringify(E.padrao))); };
-  controles(); previa(); botoes();
+  $("amor").replaceChildren(desenho(DESENHOS.amor)); $("amor").title = $("amor").ariaLabel = t("apoio"); $("amor").onclick = apoiar;
+  controles(); previa(); botoes(); if (o.convite) convida();
 };
 pede({ faz: "comeca" });
