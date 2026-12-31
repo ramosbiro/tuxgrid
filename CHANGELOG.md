@@ -2,6 +2,12 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.5.0 (unreleased)
+
+- **Highlighted border.** The whole line between the windows lights up as soon as you press it, and follows the drag.
+- **Double click the line** (or tap it twice) for three actions: **Swap sides**, **Split in half** and **Rotate**, which turns side by side into one over the other. They work with groups too, such as one window beside two.
+- **Borders with the finger.** On a touch screen the line between two windows is now easy to grab.
+
 ## 0.4.0 (2026-12-30)
 
 - **New name: TuxGrid** (it was TuxTiles). The installer takes the old one away and keeps what you adjusted.

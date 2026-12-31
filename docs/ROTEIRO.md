@@ -1,6 +1,7 @@
 # Roteiro do TuxGrid
 
 ## Feito
+- 0.5.0: borda em destaque, dois cliques com Trocar lados, Dividir ao meio e Girar, borda com o dedo. O KWin nao avisa o clique na borda: uma faixa (`alcas`) fica sobre a linha so enquanto o ponteiro esta nela; com o dedo, em todas as linhas.
 - 0.4.0: programa com os modelos e a aparência (`kwin/contents/programa/`, Python + WebKitGTK, vai dentro do pacote e se atualiza junto); padrões em `nucleo/aparencia.json`; ajuste em kwinrc `[Script-tuxgrid] Aparencia` (JSON só com o que mudou), relido na hora. O vidro é um retrato das janelas de trás (`WindowThumbnail` + `MultiEffect`), sem efeito extra.
 - 0.3.0: 14 divisões (lista dentro do `tuxgrid.qml`, gerada), bordas juntas, modelos misturados, grade com as outras janelas para completar, troca de versão sem sair da sessão.
 - 0.2.1: verificação de hora em hora; o verificador vai dentro do pacote. Versão nova: subir o número em `kwin/metadata.json`, anotar no CHANGELOG, rodar `./empacotar.py` e enviar; o GitHub lança sozinho.
@@ -14,10 +15,9 @@
 - Falta: toque numa tela de verdade.
 
 ## Falta
-1. Borda em destaque ao arrastar; dois cliques nela abrem Trocar lados, Dividir ao meio e Girar.
-2. Divisões ao parar no botão de maximizar.
-3. Pacotes rpm, deb e Arch.
-4. Adaptadores: GNOME (extensão), X11, Hyprland/Sway. Todos leem `nucleo/divisoes.json`.
+1. Divisões ao parar no botão de maximizar.
+2. Pacotes rpm, deb e Arch.
+3. Adaptadores: GNOME (extensão), X11, Hyprland/Sway. Todos leem `nucleo/divisoes.json`.
 
 ## Como está montado
 - `nucleo/divisoes.json`: as divisões, em frações da área útil. `gerar.sh` passa para os adaptadores.
