@@ -10,6 +10,7 @@ Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a jan
 - **Catorze divisões.** Duas colunas, dois terços e um, uma e duas, quatro partes, duas sobre uma, três colunas, centro largo ou estreito, duas linhas, três linhas e seis partes, com as espelhadas também.
 - **Completa a tela.** Depois de soltar uma janela, cada lugar que sobra mostra as outras em miniatura. Clique em uma e ela vai para lá.
 - **Bordas juntas.** Puxe a borda entre janelas encaixadas e as vizinhas acompanham.
+- **Personalizável.** O programa TuxGrid, no menu iniciar, escolhe as divisões que aparecem, o tamanho delas e as cores, bordas e vidro do painel.
 - **Mouse, touchpad ou dedo.** Funciona também em tela de toque.
 - **Volta ao tamanho.** Arraste uma janela encaixada para fora e ela volta ao tamanho que tinha.
 - **Vários monitores.** O painel abre no monitor em que você está, e a janela encaixa nele.
@@ -28,14 +29,14 @@ cd tuxgrid
 ./instalar.sh desligar   # desliga
 ```
 
-Ele se atualiza sozinho: de hora em hora procura uma versão nova aqui. `./instalar.sh remover` desinstala.
+Atualização automática: verifica aqui, a cada hora, se há uma versão nova. `./instalar.sh remover` desinstala.
 
 ## O que ainda não tem
 
-Esta é a versão 0.3. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
+Esta é a versão 0.4. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
 
 - As divisões no botão de maximizar.
-- Configurações: ligar, desligar e escolher as divisões sem terminal.
+- Borda em destaque: a linha entre as janelas acende enquanto você arrasta, e dois cliques trocam os lados.
 - Pacotes rpm, deb e Arch.
 - Outros desktops: GNOME, X11, Hyprland e Sway.
 

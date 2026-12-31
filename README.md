@@ -10,6 +10,7 @@ Start dragging a window and a thin line appears at the top of the screen. Take t
 - **Fourteen layouts.** Two columns, two thirds and one, one and two, quarters, two over one, three columns, a wide or a narrow center, two rows, three rows and six parts, with the mirrored ones too.
 - **Fills the rest.** After you drop a window, each place left shows your other windows as thumbnails. Click one and it goes there.
 - **Shared borders.** Drag the border between snapped windows and the neighbors follow.
+- **Yours.** The TuxGrid program, in the start menu, chooses which layouts show up, their size and the colors, borders and glass of the panel.
 - **Mouse, touchpad or finger.** It works on a touch screen too.
 - **Back to its size.** Drag a snapped window out and it gets back the size it had before.
 - **Several monitors.** The panel opens on the monitor you are on, and the window snaps to that one.
@@ -28,14 +29,14 @@ cd tuxgrid
 ./instalar.sh desligar   # turns it off
 ```
 
-It updates itself: every hour it looks for a new version here. `./instalar.sh remover` uninstalls it.
+Updates are automatic: it checks here for a new version every hour. `./instalar.sh remover` uninstalls it.
 
 ## Not there yet
 
-This is version 0.3. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
+This is version 0.4. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
 
 - The layouts on the maximize button.
-- Settings: turn it on and off and choose the layouts without a terminal.
+- Highlighted border: the line between the windows lights up as you drag it, and a double click swaps the sides.
 - Packages for rpm, deb and Arch.
 - Other desktops: GNOME, X11, Hyprland and Sway.
 

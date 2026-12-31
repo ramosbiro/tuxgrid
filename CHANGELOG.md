@@ -2,7 +2,7 @@
 
 This project follows [semantic versioning](https://semver.org).
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-30)
 
 - **New name: TuxGrid** (it was TuxTiles). The installer takes the old one away and keeps what you adjusted.
 - **A program of its own**, in the start menu: every layout at a glance, and a live preview of the panel.

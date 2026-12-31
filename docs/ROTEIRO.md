@@ -14,9 +14,10 @@
 - Falta: toque numa tela de verdade.
 
 ## Falta
-1. Divisões ao parar no botão de maximizar.
-2. Pacotes rpm, deb e Arch.
-3. Adaptadores: GNOME (extensão), X11, Hyprland/Sway. Todos leem `nucleo/divisoes.json`.
+1. Borda em destaque ao arrastar; dois cliques nela abrem Trocar lados, Dividir ao meio e Girar.
+2. Divisões ao parar no botão de maximizar.
+3. Pacotes rpm, deb e Arch.
+4. Adaptadores: GNOME (extensão), X11, Hyprland/Sway. Todos leem `nucleo/divisoes.json`.
 
 ## Como está montado
 - `nucleo/divisoes.json`: as divisões, em frações da área útil. `gerar.sh` passa para os adaptadores.
