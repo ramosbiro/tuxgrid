@@ -19,4 +19,4 @@ jobs:
           python3 empacotar.py
           git diff --exit-code -- docs/versao.json kwin || { echo "run ./empacotar.py and commit docs/versao.json"; exit 1; }
           awk -v v="$v" '/^## /{p = ($2 == v); next} p' CHANGELOG.md > /tmp/notes.md
-          gh release create "v$v" "dist/tuxtiles-$v.kwinscript" --target "$GITHUB_SHA" --title "TuxTiles $v" --notes-file /tmp/notes.md
+          gh release create "v$v" "dist/tuxgrid-$v.kwinscript" --target "$GITHUB_SHA" --title "TuxGrid $v" --notes-file /tmp/notes.md

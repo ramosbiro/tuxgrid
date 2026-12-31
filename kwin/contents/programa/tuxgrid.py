@@ -1,6 +1,6 @@
 #!/usr/bin/python3
-"""O programa do TuxTiles: mostra os modelos e muda a aparencia do painel. A pagina vem do proprio programa, por um endereco que so
-existe nesta janela: nada escuta na rede, e nada de fora abre nela. O que a pessoa escolhe fica em kwinrc, grupo Script-tuxtiles."""
+"""O programa do TuxGrid: mostra os modelos e muda a aparencia do painel. A pagina vem do proprio programa, por um endereco que so
+existe nesta janela: nada escuta na rede, e nada de fora abre nela. O que a pessoa escolhe fica em kwinrc, grupo Script-tuxgrid."""
 import json
 import mimetypes
 import os
@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-NOME, ID, SCRIPT = "TuxTiles", "io.github.ramosbiro.TuxTiles", "tuxtiles"
+NOME, ID, SCRIPT = "TuxGrid", "io.github.ramosbiro.TuxGrid", "tuxgrid"
 AQUI = os.path.dirname(os.path.realpath(__file__))
 PAGINA = os.path.join(AQUI, "pagina")
 POLITICA = "default-src app:; style-src app: 'unsafe-inline'; img-src app: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -142,7 +142,7 @@ def main():
 
         def serve(self, pedido):
             nome = os.path.normpath(pedido.get_path().lstrip("/"))
-            onde = os.path.join(AQUI, "..", "icone", "tuxtiles.svg") if nome == "icone.svg" else os.path.join(PAGINA, nome)
+            onde = os.path.join(AQUI, "..", "icone", "tuxgrid.svg") if nome == "icone.svg" else os.path.join(PAGINA, nome)
             try:
                 if nome.startswith("..") or os.path.isabs(nome):
                     raise OSError(nome)

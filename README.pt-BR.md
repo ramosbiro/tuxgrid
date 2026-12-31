@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/icon.svg" width="96" alt=""></p>
-<h1 align="center">TuxTiles</h1>
+<h1 align="center">TuxGrid</h1>
 <p align="center">Divisões de tela para o KDE Plasma: arraste a janela ao topo, escolha o lugar, solte.<br>
-<a href="https://ramosbiro.github.io/tuxtiles/">Site</a> · <a href="README.md">English</a></p>
+<a href="https://ramosbiro.github.io/tuxgrid/">Site</a> · <a href="README.md">English</a></p>
 
 ![O painel com catorze divisões, um lugar aceso e a janela em miniatura sob o ponteiro](docs/img/2-painel.png)
 
@@ -22,8 +22,8 @@ Comece a arrastar uma janela e aparece um risco fino no topo da tela. Leve a jan
 Precisa do **KDE Plasma 6 no Wayland**.
 
 ```sh
-git clone https://github.com/ramosbiro/tuxtiles
-cd tuxtiles
+git clone https://github.com/ramosbiro/tuxgrid
+cd tuxgrid
 ./instalar.sh            # instala e liga
 ./instalar.sh desligar   # desliga
 ```

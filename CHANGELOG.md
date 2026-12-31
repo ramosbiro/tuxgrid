@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## 0.4.0 (unreleased)
 
+- **New name: TuxGrid** (it was TuxTiles). The installer takes the old one away and keeps what you adjusted.
 - **A program of its own**, in the start menu: every layout at a glance, and a live preview of the panel.
 - **Choose the layouts** that show up in the panel, and the size of the cards.
 - **Your colors.** Ground, border, opacity, thickness and curve of the panel, the cards, the inner cards, the selected one, the destination and the window that fills what is left. Changes take effect right away, with undo.

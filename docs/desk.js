@@ -1,4 +1,4 @@
-// TuxTiles in the page: the same fourteen layouts and the same gesture as the KWin script
+// TuxGrid in the page: the same fourteen layouts and the same gesture as the KWin script
 const LAYOUTS = [
   {id: "2-colunas", c: [[0,0,0.5,1],[0.5,0,0.5,1]], en: "Two columns", pt: "Duas colunas"},
   {id: "2-colunas-larga", c: [[0,0,0.666667,1],[0.666667,0,0.333333,1]], en: "Two thirds and one", pt: "Dois terços e um"},

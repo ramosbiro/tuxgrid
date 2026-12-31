@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 python3 -I - <<'P'
 import json, os, re
 d = json.load(open('nucleo/divisoes.json'))['divisoes']
-p = 'kwin/contents/ui/tuxtiles.qml'; s = open(p).read()
+p = 'kwin/contents/ui/tuxgrid.qml'; s = open(p).read()
 # dentro do proprio programa: num arquivo a parte o KWin guardaria a lista antiga na memoria
 s, n = re.subn(r'(property var todas: ).*?( // gerado por)', lambda m: m[1] + json.dumps(d) + m[2], s)
 assert n == 1

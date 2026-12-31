@@ -1,4 +1,4 @@
-// TuxTiles no KWin: um risco no topo ao arrastar; perto dele desce o painel das divisoes; soltou na celula, a janela vai para la.
+// TuxGrid no KWin: um risco no topo ao arrastar; perto dele desce o painel das divisoes; soltou na celula, a janela vai para la.
 // Encaixadas, as janelas ficam grudadas: puxar a borda de uma leva as vizinhas.
 import QtQuick
 import QtQuick.Effects
@@ -10,7 +10,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     id: raiz
     readonly property var todas: [{"id": "2-colunas", "celulas": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]]}, {"id": "2-colunas-larga", "celulas": [[0, 0, 0.666667, 1], [0.666667, 0, 0.333333, 1]]}, {"id": "2-colunas-larga-direita", "celulas": [[0, 0, 0.333333, 1], [0.333333, 0, 0.666667, 1]]}, {"id": "1-mais-2", "celulas": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "2-mais-1", "celulas": [[0, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0, 0.5, 1]]}, {"id": "2-em-cima", "celulas": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 1, 0.5]]}, {"id": "2-embaixo", "celulas": [[0, 0, 1, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "4-partes", "celulas": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "3-colunas", "celulas": [[0, 0, 0.333333, 1], [0.333333, 0, 0.333334, 1], [0.666667, 0, 0.333333, 1]]}, {"id": "3-colunas-centro", "celulas": [[0, 0, 0.25, 1], [0.25, 0, 0.5, 1], [0.75, 0, 0.25, 1]]}, {"id": "3-colunas-lados", "celulas": [[0, 0, 0.375, 1], [0.375, 0, 0.25, 1], [0.625, 0, 0.375, 1]]}, {"id": "2-linhas", "celulas": [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]]}, {"id": "3-linhas", "celulas": [[0, 0, 1, 0.333333], [0, 0.333333, 1, 0.333334], [0, 0.666667, 1, 0.333333]]}, {"id": "6-partes", "celulas": [[0, 0, 0.333333, 0.5], [0.333333, 0, 0.333334, 0.5], [0.666667, 0, 0.333333, 0.5], [0, 0.5, 0.333333, 0.5], [0.333333, 0.5, 0.333334, 0.5], [0.666667, 0.5, 0.333333, 0.5]]}] // gerado por gerar.sh a partir de nucleo/divisoes.json
     readonly property var padrao: ({"painel": "#353c45", "painel_o": 90, "painel_b": "#aab6c3", "painel_bo": 40, "painel_l": 1, "painel_r": 16, "painel_v": 0, "tamanho": 88, "card": "#ffffff", "card_o": 0, "card_b": "#aab6c3", "card_bo": 0, "card_l": 1, "card_r": 9, "celula": "#7d8a98", "celula_o": 36, "celula_b": "#c9d3dd", "celula_bo": 60, "celula_l": 1, "celula_r": 6, "acesa": "#3daee9", "acesa_o": 100, "acesa_b": "#d9f1ff", "acesa_bo": 100, "alvo": "#a9b8c9", "alvo_o": 35, "alvo_b": "#dfe8f2", "alvo_bo": 70, "alvo_l": 1, "alvo_r": 16, "alvo_v": 0, "grade": "#101317", "grade_o": 100, "grade_b": "#aab6c3", "grade_bo": 40, "grade_l": 1, "grade_r": 16, "grade_v": 0, "risco": "#c3ccd6", "risco_o": 65, "fora": []}) // gerado: nucleo/aparencia.json
-    // ---- a aparencia: o que a pessoa escolheu no programa, por cima do padrao. Fica em kwinrc, grupo Script-tuxtiles
+    // ---- a aparencia: o que a pessoa escolheu no programa, por cima do padrao. Fica em kwinrc, grupo Script-tuxgrid
     property var v: padrao
     readonly property var divisoes: { const f = v.fora || [], d = todas.filter(m => f.indexOf(m.id) < 0); return d.length ? d : todas; }
     property Ajuste ajuste: Ajuste {}
@@ -39,7 +39,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             const a = [], d = KWin.Workspace.currentDesktop;
             for (const w of usa ? KWin.Workspace.stackingOrder : []) {
                 const g = w.frameGeometry;
-                if (w === raiz.janela || w.caption === "TuxTiles" && !String(w.resourceClass) || w.minimized || w.deleted || !(w.normalWindow || w.dialog || w.desktopWindow || w.dock) || !w.onAllDesktops && w.desktops.indexOf(d) < 0) continue;
+                if (w === raiz.janela || w.caption === "TuxGrid" && !String(w.resourceClass) || w.minimized || w.deleted || !(w.normalWindow || w.dialog || w.desktopWindow || w.dock) || !w.onAllDesktops && w.desktops.indexOf(d) < 0) continue;
                 if (g.x < parte.x + parte.width && g.x + g.width > parte.x && g.y < parte.y + parte.height && g.y + g.height > parte.y) a.push(w);
             }
             if (a.length !== atras.length || a.some((w, i) => w !== atras[i])) atras = a;
@@ -400,7 +400,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     property Window escolha: Window {
         id: quadro
-        title: "TuxTiles"
+        title: "TuxGrid"
         visible: raiz.vaga >= 0 && raiz.ondeVaga.width > 0
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         color: "transparent"
@@ -465,7 +465,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     property Window camada: Window {
         id: folha
-        title: "TuxTiles"
+        title: "TuxGrid"
         visible: raiz.janela !== null && raiz.tela.width > 0
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
         color: "transparent"

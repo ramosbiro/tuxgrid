@@ -85,7 +85,7 @@ function controles() {
   $("controles").replaceChildren(...partes[qual][1]().filter(Boolean)); $("controles").scrollTop = alto;
 }
 
-// ---- a previa, desenhada como o tuxtiles.qml desenha
+// ---- a previa, desenhada como o tuxgrid.qml desenha
 const veste = (e, k) => { const v = E.v; e.style.background = com(v[k], v[k + "_o"]); e.style.border = `${v[k + "_l"]}px solid ${com(v[k + "_b"], v[k + "_bo"])}`; e.style.borderRadius = v[k + "_r"] + "px"; const desfoque = v[k + "_v"] ? `blur(${(1 + v[k + "_v"] * .14).toFixed(1)}px)` : "none"; e.style.webkitBackdropFilter = e.style.backdropFilter = desfoque; };
 function previa() {
   const v = E.v, tela = $("tela");

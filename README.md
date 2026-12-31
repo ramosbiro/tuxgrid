@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/icon.svg" width="96" alt=""></p>
-<h1 align="center">TuxTiles</h1>
+<h1 align="center">TuxGrid</h1>
 <p align="center">Snap layouts for KDE Plasma: drag a window to the top, pick a place, let go.<br>
-<a href="https://ramosbiro.github.io/tuxtiles/">Website</a> · <a href="README.pt-BR.md">Português</a></p>
+<a href="https://ramosbiro.github.io/tuxgrid/">Website</a> · <a href="README.pt-BR.md">Português</a></p>
 
 ![The panel of fourteen layouts, with one place lit and the window as a thumbnail under the pointer](docs/img/2-painel.png)
 
@@ -22,8 +22,8 @@ Start dragging a window and a thin line appears at the top of the screen. Take t
 You need **KDE Plasma 6 on Wayland**.
 
 ```sh
-git clone https://github.com/ramosbiro/tuxtiles
-cd tuxtiles
+git clone https://github.com/ramosbiro/tuxgrid
+cd tuxgrid
 ./instalar.sh            # installs and turns it on
 ./instalar.sh desligar   # turns it off
 ```
