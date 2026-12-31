@@ -319,6 +319,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     // em qualquer lugar da linha, leva a borda; as acoes so abrem com um clique no pegador ----
     property var marcada: null         // a faixa acesa, a que o pegador pertence
     property bool temAcoes: false
+    property bool levando: false       // a borda esta sendo arrastada
+    property var cruzes: []            // os cruzamentos nas pontas da faixa acesa: o botao deles aparece junto
     property Timer demora: Timer { interval: 90; onTriggered: if (raiz.livre() && !raiz.comDedo && raiz.faixas.length === 1) raiz.acende(raiz.faixas[0]) }  // so passou por cima: nao acende
     function centro(f) { const m = f.quatro ? f.y0 : (f.y0 + f.y1) / 2; return f.eixo ? Qt.point(m, f.x0) : Qt.point(f.x0, m); }
     function comprido(f) { return f.quatro ? 28 : Math.max(36, Math.min(80, f.y1 - f.y0 - 8)); }
@@ -330,7 +332,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function acende(f) {
         if (!f || f.a.deleted || f.b.deleted) return;
         const vao = (l, e) => [Math.min(...l.map(m => pontas(m.j.g, e)[0])), Math.max(...l.map(m => pontas(m.j.g, e)[1]))];
-        if (marcada !== f) { aparencia(); marcada = f; temAcoes = possiveis(f, centro(f)) !== null; }
+        if (marcada !== f) { aparencia(); marcada = f; temAcoes = possiveis(f, centro(f)) !== null;
+            cruzes = f.quatro ? [] : [f.y0, f.y1].map(m => noCruzamento(f.eixo ? Qt.point(m, f.x0) : Qt.point(f.x0, m), encosto + 1)).filter(c => c && possiveis(c, centro(c))).map(centro); }
         fios = [null, null];
         if (f.quatro) {
             const q = f.quatro, v = vao(linhaDe({ a: q[0], eixo: 0, x0: f.x0 }), 1), h = vao(linhaDe({ a: q[0], eixo: 1, x0: f.y0 }), 0);
@@ -353,7 +356,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         if (!livre()) return;
         const p = KWin.Workspace.cursorPos;
         if (!comDedo && aceso && marcada && faixas.length === 1 && faixas[0] === marcada && noPegador(marcada, p)) return apaga.stop();  // o pegador e mais largo que a linha
-        const n = noCruzamento(p, 6) || naLinha(p), f = faixas[0];
+        const l = naLinha(p), n = noCruzamento(p, l ? 14 : 6) || l, f = faixas[0];  // em cima da linha, o botao redondo inteiro vale
         if (faixas.length > 1 || !n !== !f || n && f && (n.a !== f.a || n.b !== f.b || n.x0 !== f.x0 || n.y0 !== f.y0 || n.y1 !== f.y1 || !n.quatro !== !f.quatro)) faixas = n ? [n] : [];
         if (comDedo) return;
         if (!n) { demora.stop(); if (!apaga.running) some(220); }
@@ -396,7 +399,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function noCruzamento(p, folga) {
         const pilha = KWin.Workspace.stackingOrder, q = [null, null, null, null], perto = (a, b, d) => Math.abs(a - b) <= d;
         let c = null;
-        for (let k = 0; k < 4; k++) for (let i = pilha.length - 1; i >= 0 && !q[k]; i--) {
+        for (let k = 0; k < 4 && (!k || c); k++) for (let i = pilha.length - 1; i >= 0 && !q[k]; i--) {
             const w = pilha[i], g = w.frameGeometry, x = k % 2 ? g.x : g.x + g.width, y = k > 1 ? g.y : g.y + g.height;
             if (!(c ? perto(x, c.x, encosto) && perto(y, c.y, encosto) : perto(x, p.x, folga) && perto(y, p.y, folga)) || !serve(w) || !mesmoLugar(w, w.output) || k && w.output !== q[0].output) continue;
             q[k] = w; if (!k) c = Qt.point(x, y);
@@ -449,7 +452,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     function arrasta(p) {
         const j = pegada;
         if (!j || !serve(j.w)) return;
-        if (!j.andou) { if (!j.lados.some(l => Math.abs(l[0] ? p.y - j.de.y : p.x - j.de.x) >= 4)) return; j.andou = true; agarra(j.w); fios = [null, null]; }
+        if (!j.andou) { if (!j.lados.some(l => Math.abs(l[0] ? p.y - j.de.y : p.x - j.de.x) >= 4)) return; j.andou = levando = true; agarra(j.w); fios = [null, null]; }
         const n = [pontas(antesDePuxar.g, 0), pontas(antesDePuxar.g, 1)], area = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, j.w.output, KWin.Workspace.currentDesktop);
         for (const [e, fim] of j.lados) {
             const menor = Math.max(e ? 80 : 120, e ? j.w.minSize.height : j.w.minSize.width), v = n[e][fim] + (e ? p.y - j.de.y : p.x - j.de.x), u = pontas(area, e);
@@ -460,7 +463,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
     function largaBorda(p) {
         const e = pegada;
-        pegada = null;
+        pegada = null; if (levando) cruzes = [];  // eles mudaram de lugar
+        levando = false;
         if (e && e.andou) { solta(e.w); some(150); Qt.callLater(novasFaixas); }
         else if (e && p && temAcoes && noPegador(faixa, p)) abreAcoes();
         else if (comDedo) some(2500);  // da tempo de tocar no pegador
@@ -657,7 +661,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         liga(w.interactiveMoveResizeStarted, () => { encerra(); inicial = w.maximizeMode ? null : { w: w.frameGeometry.width, h: w.frameGeometry.height }; faixas = []; if (w.resize) { fios = [null, null]; agarra(w); } else comecou(w); });
         liga(w.interactiveMoveResizeStepped, g => { if (w === janela) segue(); else if (w.resize) { const c = puxada && puxada.w === w ? leva(g) : null; realca(w, c || [pontas(g, 0), pontas(g, 1)]); } });
         liga(w.interactiveMoveResizeFinished, () => { if (janela === w) comDedo = toque; solta(w); terminou(w); some(150); refaz.restart(); });
-        liga(w.closed, () => { if (faixas.some(f => f.a === w || f.b === w || f.quatro && f.quatro.indexOf(w) >= 0)) { pegada = null; some(150); Qt.callLater(novasFaixas); }
+        liga(w.closed, () => { if (faixas.some(f => f.a === w || f.b === w || f.quatro && f.quatro.indexOf(w) >= 0)) { pegada = null; levando = false; some(150); Qt.callLater(novasFaixas); }
             if (acoes && (acoes.quatro || acoes.a.concat(acoes.b)).some(j => j.w === w)) fechaAcoes();
             if (oferta && (oferta.postas.indexOf(w) >= 0 || opcoes.indexOf(w) >= 0)) encerra(); if (w === janela) { janela = null; aberto = false; }
             if (puxada) { if (puxada.w === w) puxada = null; else for (const n in puxada.lados) puxada.lados[n].membros = puxada.lados[n].membros.filter(m => m.j.w !== w); }
@@ -691,6 +695,10 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             readonly property int lado: raiz.comDedo ? 16 : 6
             x: cruz ? modelData.x0 - lado : modelData.eixo ? modelData.y0 : modelData.x0 - folga; y: cruz ? modelData.y0 - lado : modelData.eixo ? modelData.x0 - folga : modelData.y0
             width: cruz ? 2 * lado : modelData.eixo ? modelData.y1 - modelData.y0 : 2 * folga; height: cruz ? 2 * lado : modelData.eixo ? 2 * folga : modelData.y1 - modelData.y0
+            // o dedo nao passa por cima antes: os pontos ficam sempre ali, apagados
+            property bool tem: false
+            Component.onCompleted: tem = raiz.comDedo && raiz.possiveis(modelData, raiz.centro(modelData)) !== null
+            Chanfro { anchors.centerIn: parent; cruz: alca.cruz; eixo: alca.modelData.eixo; longo: raiz.comprido(alca.modelData); opacity: alca.tem && raiz.comDedo && !(raiz.aceso && raiz.marcada === alca.modelData) && !raiz.acoes ? .5 : 0; Behavior on opacity { NumberAnimation { duration: 140 } } }
             Pega { f: alca.modelData; onde: Qt.point(alca.x, alca.y); cursorShape: alca.cruz ? Qt.SizeAllCursor : alca.modelData.eixo ? Qt.SplitVCursor : Qt.SplitHCursor }
         }
     }
@@ -737,17 +745,25 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             width: eixo ? tam : 10; height: eixo ? 10 : tam
             opacity: raiz.aceso && l ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
-            readonly property bool abre: pegador.f !== null && pegador.opacity > 0 && (pegador.cruz || pegador.f.eixo === eixo)
-            readonly property real vao: abre ? pegador.longo / 2 - .5 : 0
-            readonly property real corte: abre ? Math.max(0, Math.min(tam, (eixo ? pegador.px : pegador.py) - comeco)) : tam / 2
+            // os pedacos do risco entre um pegador e outro
+            readonly property var pedacos: {
+                if (!ultimo) return [];
+                const c = [], n = [];
+                if (pegador.f !== null && pegador.opacity > 0 && (pegador.cruz || pegador.f.eixo === eixo)) {
+                    c.push([eixo ? pegador.px : pegador.py, pegador.longo / 2 - .5]);
+                    if (pegador.ha && !raiz.levando) for (const p of raiz.cruzes) c.push([eixo ? p.x : p.y, 13.5]);
+                }
+                let de = 0;
+                for (const [m, l] of c.sort((a, b) => a[0] - b[0])) { n.push([de, Math.min(tam, m - comeco - l)]); de = m - comeco + l; }
+                n.push([de, tam]);
+                return n.filter(p => p[1] > p[0]);
+            }
             Repeater {
-                model: 2
+                model: parent.pedacos
                 Rectangle {
-                    required property int index
-                    readonly property real de: index ? parent.corte + parent.vao : 0
-                    readonly property real ate: index ? parent.tam : parent.corte - parent.vao
-                    x: parent.eixo ? de : 4; y: parent.eixo ? 4 : de
-                    width: parent.eixo ? Math.max(0, ate - de) : 2; height: parent.eixo ? 2 : Math.max(0, ate - de)
+                    required property var modelData
+                    x: parent.eixo ? modelData[0] : 4; y: parent.eixo ? 4 : modelData[0]
+                    width: parent.eixo ? modelData[1] - modelData[0] : 2; height: parent.eixo ? 2 : modelData[1] - modelData[0]
                     color: raiz.v.acao_b
                 }
             }
@@ -768,26 +784,38 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             // acompanha a linha enquanto ela e arrastada
             readonly property real px: f && (cruz || !f.eixo) && em_pe.ultimo ? em_pe.ultimo.p : meio.x
             readonly property real py: f && (cruz || f.eixo) && deitada.ultimo ? deitada.ultimo.p : meio.y
-            x: px - raiz.telaFio.x - width / 2; y: py - raiz.telaFio.y - height / 2; width: cruz ? 28 : 18; height: longo
-            rotation: f && f.eixo ? 90 : 0
+            x: px - raiz.telaFio.x - width / 2; y: py - raiz.telaFio.y - height / 2; width: 0; height: 0
             opacity: ha ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
-            Rectangle { visible: pegador.cruz; anchors.fill: parent; radius: width / 2; color: raiz.cor("grade", "grade_o"); border.width: 1.5; border.color: raiz.v.acao_b; antialiasing: true }
-            Shape {
-                visible: !pegador.cruz; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeWidth: 1.5; strokeColor: raiz.v.acao_b; fillColor: raiz.cor("grade", "grade_o"); joinStyle: ShapePath.RoundJoin
-                    PathSvg { readonly property real l: pegador.longo; readonly property real c: Math.min(18, l / 4); path: `M9 0C9 ${c * .6} 1 ${c * .45} 1 ${c}V${l - c}C1 ${l - c * .45} 9 ${l - c * .6} 9 ${l}C9 ${l - c * .6} 17 ${l - c * .45} 17 ${l - c}V${c}C17 ${c * .45} 9 ${c * .6} 9 0Z` }
-                }
+            Chanfro { anchors.centerIn: parent; cruz: pegador.cruz; eixo: pegador.f ? pegador.f.eixo : 0; longo: pegador.longo }
+        }
+        Repeater {
+            model: pegador.ha && !raiz.levando ? raiz.cruzes : []
+            Chanfro { required property point modelData; cruz: true; x: modelData.x - raiz.telaFio.x - width / 2; y: modelData.y - raiz.telaFio.y - height / 2 }
+        }
+    }
+    // o risco que se abre, com a cor da janela dentro e tres pontos; no cruzamento, redondo
+    component Chanfro: Item {
+        id: ch
+        property bool cruz: false
+        property int eixo: 0
+        property real longo: 28
+        width: cruz ? 28 : eixo ? longo : 18; height: cruz ? 28 : eixo ? 18 : longo
+        Rectangle { visible: ch.cruz; anchors.fill: parent; radius: width / 2; color: raiz.cor("grade", "grade_o"); border.width: 1.5; border.color: raiz.v.acao_b; antialiasing: true }
+        Shape {
+            visible: !ch.cruz; anchors.centerIn: parent; width: 18; height: ch.longo; rotation: ch.eixo ? 90 : 0; preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: 1.5; strokeColor: raiz.v.acao_b; fillColor: raiz.cor("grade", "grade_o"); joinStyle: ShapePath.RoundJoin
+                PathSvg { readonly property real l: ch.longo; readonly property real c: Math.min(18, l / 4); path: `M9 0C9 ${c * .6} 1 ${c * .45} 1 ${c}V${l - c}C1 ${l - c * .45} 9 ${l - c * .6} 9 ${l}C9 ${l - c * .6} 17 ${l - c * .45} 17 ${l - c}V${c}C17 ${c * .45} 9 ${c * .6} 9 0Z` }
             }
-            Repeater {
-                model: 3
-                Rectangle {
-                    required property int index
-                    readonly property real d: (index - 1) * (pegador.cruz ? 7 : Math.min(11, pegador.longo / 6))
-                    width: 4; height: 4; radius: 2; color: raiz.tinta(raiz.v.grade)
-                    x: (pegador.width - 4) / 2 + (pegador.cruz ? d : 0); y: (pegador.height - 4) / 2 + (pegador.cruz ? 0 : d)
-                }
+        }
+        Repeater {
+            model: 3
+            Rectangle {
+                required property int index
+                readonly property real d: (index - 1) * (ch.cruz ? 7 : Math.min(11, ch.longo / 6))
+                width: 4; height: 4; radius: 2; color: raiz.tinta(raiz.v.grade)
+                x: (ch.width - 4) / 2 + (ch.cruz || ch.eixo ? d : 0); y: (ch.height - 4) / 2 + (ch.cruz || ch.eixo ? 0 : d)
             }
         }
     }
