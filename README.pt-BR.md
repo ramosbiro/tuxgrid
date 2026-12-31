@@ -48,6 +48,9 @@ Esta é a versão 0.5. São os próximos passos, não promessas; [docs/ROTEIRO.m
 
 As decisões, os números e os limites estão em [TECNOLOGIA.md](TECNOLOGIA.md).
 
+## Apoie
+Este projeto é feito por uma pessoa só, nas horas livres, e é gratuito, sem anúncios e sem cadastro. Se ele foi útil para você, o seu apoio, de qualquer valor, ajuda a dar continuidade ao trabalho. **[Apoiar por Pix](https://ramosbiro.github.io/apoio/?lang=pt)**
+
 ## Licença
 
 [GPL-3.0 ou posterior](LICENSE). © Leandro Ramos.
