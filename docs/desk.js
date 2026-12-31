@@ -142,19 +142,19 @@ picks.querySelectorAll(".cell").forEach(cell => {
 
 // English and Portuguese, from the attributes of each element
 const button = document.querySelector(".lang");
-const saved = new Map();
+document.querySelectorAll("[data-pt]").forEach(el => { el.dataset.en ??= el.innerHTML; });
 function speak(to) {
   lang = to;
   document.documentElement.lang = to === "pt" ? "pt-BR" : "en";
   document.querySelectorAll("[data-pt]").forEach(el => {
-    if (!saved.has(el)) saved.set(el, el.innerHTML);
-    el.innerHTML = to === "pt" ? el.dataset.pt : (el.dataset.en ?? saved.get(el));
+    el.innerHTML = to === "pt" ? el.dataset.pt : el.dataset.en;
   });
   document.querySelectorAll("[data-pt-alt]").forEach(el => {
     el.dataset.enAlt ??= el.alt;
     el.alt = to === "pt" ? el.dataset.ptAlt : el.dataset.enAlt;
   });
-  desk.setAttribute("aria-label", to === "pt" ? desk.dataset.ptLabel : "A desktop where the windows can be snapped");
+  desk.dataset.enLabel ??= desk.getAttribute("aria-label");
+  desk.setAttribute("aria-label", to === "pt" ? desk.dataset.ptLabel : desk.dataset.enLabel);
   button.textContent = to === "pt" ? "EN" : "PT";
   button.setAttribute("aria-label", to === "pt" ? "English" : "Português");
 }
@@ -162,3 +162,6 @@ button.addEventListener("click", () => { speak(lang === "pt" ? "en" : "pt"); try
 let first = "en";
 try { first = localStorage.lang || (navigator.language.startsWith("pt") ? "pt" : "en"); } catch (_) {}
 if (first === "pt") speak("pt");
+// the other languages, with the flags; without them the button above goes on
+import("/idiomas/vida.js?v=2").then(m => m.page(button, new URL("textos.js?v=1", document.baseURI).href, (k, say) => { speak(k === "pt" ? "pt" : "en"); document.title = say("TuxGrid: snap layouts for KDE Plasma"); },
+  { cards: ".steps li, .pick, .gift", leads: "section h2", texts: "h2, h3, p:not(:has(a, button)), .steps span" })).catch(() => {});
