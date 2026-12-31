@@ -14,8 +14,9 @@ header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
 h1 { font-size: 20px; line-height: 1.2; } small { color: var(--fraco); }
 #marca { margin-inline-end: auto; }
 #chave { display: flex; align-items: center; gap: 10px; margin-inline-end: 6px; cursor: pointer; }
-#chave input { position: absolute; opacity: 0; } #chave i { width: 46px; height: 26px; border-radius: 99px; border: 1px solid var(--linha); padding: 3px; transition: background .16s; } #chave i::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--fraco); transition: translate .16s; }
-#chave input:checked + i { background: var(--cor); border-color: var(--cor); } #chave input:checked + i::before { translate: 20px; background: #fff; } #chave input:focus-visible + i { outline: 2px solid var(--cor); outline-offset: 2px; }
+.chave input { position: absolute; opacity: 0; } .chave i { width: 46px; height: 26px; border-radius: 99px; border: 1px solid var(--linha); padding: 3px; transition: background .16s; } .chave i::before { content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--fraco); transition: translate .16s; }
+.chave input:checked + i { background: var(--cor); border-color: var(--cor); } .chave input:checked + i::before { translate: 20px; background: #fff; } .chave input:focus-visible + i { outline: 2px solid var(--cor); outline-offset: 2px; }
+.chave { position: relative; cursor: pointer; } .chave h2 { margin-inline-end: auto; } .chave i { flex: none; } .nota { color: var(--fraco); font-size: 14px; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 34vw, 400px); gap: 14px; padding: 0 16px; min-height: 0; }
 footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; min-height: 62px; } #dica { color: var(--fraco); font-size: 14px; }
 /* a tela da previa */
@@ -30,7 +31,8 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 .modelo { position: relative; } .modelo::before { content: ""; position: absolute; inset: -4px; border-radius: var(--cr); background: var(--cf); border: var(--cl) solid var(--cb); }
 .modelo > i { position: absolute; border-radius: var(--ir); background: var(--if); border: var(--il) solid var(--ib); transition: background .09s; }
 .modelo > i.acesa { background: var(--sf); border-color: var(--sb); }
-#grade { display: grid; grid-template-columns: repeat(2, 104px); gap: 9px; padding: 34px 13px 13px; } #grade b { height: 74px; border-radius: 9px; background: #ffffff1a; border: 1px solid #aab6c333; } #grade.clara b { background: #0000001a; } #grade b:first-child { border-color: var(--sel); background: color-mix(in srgb, var(--sel) 25%, transparent); }
+#grade { display: grid; gap: 6px; padding: 8px; } #grade b { width: 104px; height: 74px; padding: 14px 24px; border-radius: var(--ar); color: var(--at); background: var(--af); border: var(--al) solid color-mix(in srgb, var(--ab) 45%, transparent); } #grade b:first-child { border-color: var(--ab); background: color-mix(in srgb, var(--ab) 22%, var(--af)); }
+#grade .a, #grade .b { stroke: none; fill: var(--ab); opacity: .75; } #grade .b { opacity: .3; } #grade .c { stroke: var(--ab); }
 [hidden] { display: none !important; }
 /* o lado */
 #lado { min-height: 0; display: flex; flex-direction: column; --chao: #0c0e11; --fio: color-mix(in srgb, var(--cor) 75%, #000); }

@@ -10,6 +10,7 @@ const DESENHOS = {
   modelos: '<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="6" rx="2"/>', painel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10"/>',
   cards: '<rect x="3" y="6" width="18" height="12" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><rect x="13" y="9" width="5" height="6" rx="1"/>', destino: '<rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="3 3"/><path d="M12 8v7m-3-3 3 3 3-3"/>',
   completar: '<rect x="3" y="4" width="7" height="16" rx="2"/><path d="M17.5 9v6M14.5 12h6"/>', desfaz: '<path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>', refaz: '<path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/>' };
+const ACOES = { lados: '<rect class="a" x="1" y="4" width="10" height="16" rx="2"/><rect class="b" x="13" y="4" width="10" height="16" rx="2"/><path d="M6 10h12m-2-2 2 2-2 2M18 14H6m2 2-2-2 2-2"/>', meio: '<rect class="b" x="1" y="4" width="10" height="16" rx="2"/><rect class="b" x="13" y="4" width="10" height="16" rx="2"/><path class="c" d="M12 2v20"/>', girar: '<rect class="b" x="1" y="4" width="22" height="7" rx="2"/><rect class="b" x="1" y="13" width="22" height="7" rx="2"/><path d="M16 9.500A5 5 0 1 0 17 13M17 6.500V10H13.500"/>' };
 const CORES = ["#3daee9", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#0a0a0a", "#15181d", "#353c45", "#7d8a98", "#c9d3dd", "#ffffff"];
 
 // ---- cores
@@ -69,7 +70,15 @@ const GUIAS = {
   modelos: () => [["", () => [modelos()]]],
   painel: () => [...tudo("painel", true), [t("tamanho"), () => [barra("tamanho", t("tamanho"), 56, 130, " px")]], [t("linha"), () => [cor("risco", t("cor")), barra("risco_o", t("opacidade"), 0, 100, "%")]]],
   cards: () => [[t("cards"), junto("card")], [t("interno"), junto("celula")], [t("selecionado"), junto("acesa")]],
-  destino: () => tudo("alvo", true), completar: () => tudo("grade", true) };
+  destino: () => tudo("alvo", true),
+  completar: () => segue() ? [["", () => [chave()]]] : [[t("fundo"), () => [E.modo && chave(), ...fundo("grade", true)]], [t("borda"), () => borda("grade")], [t("cards"), () => [cor("acao", t("fundo")), cor("acao_b", t("detalhes")), barra("acao_l", antesDe(true, "borda", "espessura"), 0, 6, " px")]]] };
+const segue = () => !!(E.modo && E.v.segue), vista = () => segue() ? { ...E.v, ...doModo(E.modo, E.papel) } : E.v;
+/* ligada, o painel segue as janelas; desligada, comeca de como ele esta agora */
+function chave() {
+  const c = faz("input", { type: "checkbox", checked: segue() }), rotulo = faz("label", { className: "topo chave" }, faz("h2", { textContent: t("igual") }), c, faz("i")); c.setAttribute("role", "switch");
+  c.onchange = () => muda(c.checked ? { segue: 1 } : { ...doModo(E.modo, E.papel), segue: 0 });
+  return faz("div", { className: "cartao" }, rotulo, faz("p", { className: "nota", textContent: t("igual_nota") }));
+}
 const celulas = (d, dentro) => d.celulas.map(([x, y, l, a]) => faz("i", { style: `left:calc(${x * 100}% + ${dentro}px);top:calc(${y * 100}% + ${dentro}px);width:calc(${l * 100}% - ${2 * dentro}px);height:calc(${a * 100}% - ${2 * dentro}px)` }));
 function modelos() {
   const caixa = faz("div", { className: "modelos" });
@@ -86,12 +95,12 @@ function controles() {
 }
 
 // ---- a previa, desenhada como o tuxgrid.qml desenha
-const veste = (e, k) => { const v = E.v; e.style.background = com(v[k], v[k + "_o"]); e.style.border = `${v[k + "_l"]}px solid ${com(v[k + "_b"], v[k + "_bo"])}`; e.style.borderRadius = v[k + "_r"] + "px"; const desfoque = v[k + "_v"] ? `blur(${(1 + v[k + "_v"] * .14).toFixed(1)}px)` : "none"; e.style.webkitBackdropFilter = e.style.backdropFilter = desfoque; };
+const veste = (e, k) => { const v = vista(); e.style.background = com(v[k], v[k + "_o"]); e.style.border = `${v[k + "_l"]}px solid ${com(v[k + "_b"], v[k + "_bo"])}`; e.style.borderRadius = v[k + "_r"] + "px"; const desfoque = v[k + "_v"] ? `blur(${(1 + v[k + "_v"] * .14).toFixed(1)}px)` : "none"; e.style.webkitBackdropFilter = e.style.backdropFilter = desfoque; };
 function previa() {
   const v = E.v, tela = $("tela");
   if (!tela.firstChild) {
     const texto = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ".repeat(14);
-    tela.append(faz("div", { className: "janela", style: "left:4%;top:3%;width:58%;height:76%", textContent: texto }), faz("div", { className: "janela escura", style: "left:46%;top:16%;width:50%;height:74%", textContent: texto }), faz("div", { id: "alvo" }), faz("div", { id: "grade" }, ...[1, 2, 3, 4].map(() => faz("b"))), faz("div", { id: "risco" }), faz("div", { id: "painel" }));
+    tela.append(faz("div", { className: "janela", style: "left:4%;top:3%;width:58%;height:76%", textContent: texto }), faz("div", { className: "janela escura", style: "left:46%;top:16%;width:50%;height:74%", textContent: texto }), faz("div", { id: "alvo" }), faz("div", { id: "grade" }, ...["lados", "meio", "girar"].map(n => faz("b", {}, desenho(ACOES[n])))), faz("div", { id: "risco" }), faz("div", { id: "painel" }));
     new ResizeObserver(() => previa()).observe(tela);
   }
   let d = E.divisoes.filter(m => !v.fora.includes(m.id)); const larga = tela.clientWidth;
@@ -109,7 +118,7 @@ function previa() {
 function aponta(d) {
   const [x, y, l, a] = d[E.sobre[0]].celulas[E.sobre[1]] || [0, 0, 1, 1], alvo = $("alvo"), grade = $("grade"), onde = `left:calc(${x * 100}% + 6px);top:calc(${y * 100}% + 6px);width:calc(${l * 100}% - 12px);height:calc(${a * 100}% - 12px)`;
   for (const p of onde.split(";")) { const i = p.indexOf(":"); alvo.style.setProperty(p.slice(0, i), p.slice(i + 1)); }
-  $("painel").hidden = E.guia === "completar"; grade.hidden = !$("painel").hidden; veste(grade, "grade"); grade.className = clara(E.v.grade) ? "clara" : ""; grade.style.setProperty("--sel", E.v.acesa);
+  $("painel").hidden = E.guia === "completar"; grade.hidden = !$("painel").hidden; veste(grade, "grade"); for (const [nome, valor] of [["--af", vista().acao], ["--ab", vista().acao_b], ["--al", vista().acao_l + "px"], ["--at", clara(vista().acao) ? "#14181d" : "#eef2f6"], ["--ar", Math.max(4, vista().grade_r - 6) + "px"]]) grade.style.setProperty(nome, valor);
   grade.style.left = "50%"; grade.style.top = "50%"; grade.style.translate = "-50% -50%";
 }
 

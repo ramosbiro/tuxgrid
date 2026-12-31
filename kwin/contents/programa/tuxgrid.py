@@ -13,7 +13,7 @@ AQUI = os.path.dirname(os.path.realpath(__file__))
 PAGINA = os.path.join(AQUI, "pagina")
 POLITICA = "default-src app:; style-src app: 'unsafe-inline'; img-src app: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
 COR = re.compile(r"#[0-9a-f]{6}")
-LIMITES = {"tamanho": (56, 130), "o": (0, 100), "bo": (0, 100), "v": (0, 100), "l": (0, 6), "r": (0, 28)}
+LIMITES = {"segue": (0, 1), "tamanho": (56, 130), "o": (0, 100), "bo": (0, 100), "v": (0, 100), "l": (0, 6), "r": (0, 28)}
 
 with open(os.path.join(AQUI, "nucleo.json"), encoding="utf-8") as _a:
     NUCLEO = json.load(_a)
@@ -60,6 +60,22 @@ def grava(v):
     dela = {chave: valor for chave, valor in limpa(v).items() if valor != PADRAO[chave]}
     roda("kwriteconfig6", "--file", "kwinrc", "--group", "Script-" + SCRIPT, "--key", "Aparencia", *([json.dumps(dela)] if dela else ["--delete", ""]))
     kwin("/KWin", "org.kde.KWin", "reconfigure")
+
+
+def modo():
+    """O modo que o TuxStyle vestiu no sistema, ou nada."""
+    try:
+        with open(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "tuxstyle", "config.json"), encoding="utf-8") as arquivo:
+            tudo = json.load(arquivo)
+        usa = tudo["worn"] if "worn" in tudo else tudo["mode"] if tudo.get("before") else None
+        return usa if isinstance(usa, dict) and usa.get("base") else None
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+
+
+def papel():
+    partes = roda("kreadconfig6", "--file", "kdeglobals", "--group", "Colors:Window", "--key", "BackgroundNormal").split(",")[:3]
+    return "#" + "".join(f"{min(255, int(p)):02x}" for p in partes) if len(partes) == 3 and all(p.strip().isdigit() for p in partes) else ""
 
 
 def ligado(): return "true" in kwin("/Scripting", "org.kde.kwin.Scripting", "isScriptLoaded", "s", SCRIPT)
@@ -177,7 +193,7 @@ def main():
             except (ValueError, KeyError, TypeError):
                 return
             if faz == "comeca":
-                self.diz(textos=textos(), v=le(), padrao=PADRAO, divisoes=NUCLEO["divisoes"], ligado=ligado(), versao=versao(), nome=NOME)
+                self.diz(textos=textos(), v=le(), padrao=PADRAO, divisoes=NUCLEO["divisoes"], ligado=ligado(), versao=versao(), nome=NOME, modo=modo(), papel=papel())
             elif faz == "grava":  # o KWin rele tudo a cada aviso: um so, quando a mao para
                 self.novo = o_que.get("v")
                 if self.espera:

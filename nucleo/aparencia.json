@@ -5,6 +5,7 @@
   "acesa": "#3daee9", "acesa_o": 100, "acesa_b": "#d9f1ff", "acesa_bo": 100,
   "alvo": "#a9b8c9", "alvo_o": 35, "alvo_b": "#dfe8f2", "alvo_bo": 70, "alvo_l": 1, "alvo_r": 16, "alvo_v": 0,
   "grade": "#101317", "grade_o": 100, "grade_b": "#aab6c3", "grade_bo": 40, "grade_l": 1, "grade_r": 16, "grade_v": 0,
+  "acao": "#152229", "acao_b": "#4cb4eb", "acao_l": 1, "segue": 1,
   "risco": "#c3ccd6", "risco_o": 65,
   "fora": []
 }

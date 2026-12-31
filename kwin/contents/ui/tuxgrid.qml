@@ -2,6 +2,7 @@
 // Encaixadas, as janelas ficam grudadas: puxar a borda de uma leva as vizinhas.
 import QtQuick
 import QtQml
+import QtCore
 import QtQuick.Effects
 import QtQuick.Shapes
 import QtQuick.Window
@@ -11,7 +12,7 @@ import org.kde.kirigami as Kirigami
 QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invisivel e nunca apareceria
     id: raiz
     readonly property var todas: [{"id": "2-colunas", "celulas": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]]}, {"id": "2-colunas-larga", "celulas": [[0, 0, 0.666667, 1], [0.666667, 0, 0.333333, 1]]}, {"id": "2-colunas-larga-direita", "celulas": [[0, 0, 0.333333, 1], [0.333333, 0, 0.666667, 1]]}, {"id": "1-mais-2", "celulas": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "2-mais-1", "celulas": [[0, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0, 0.5, 1]]}, {"id": "2-em-cima", "celulas": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 1, 0.5]]}, {"id": "2-embaixo", "celulas": [[0, 0, 1, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "4-partes", "celulas": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]}, {"id": "3-colunas", "celulas": [[0, 0, 0.333333, 1], [0.333333, 0, 0.333334, 1], [0.666667, 0, 0.333333, 1]]}, {"id": "3-colunas-centro", "celulas": [[0, 0, 0.25, 1], [0.25, 0, 0.5, 1], [0.75, 0, 0.25, 1]]}, {"id": "3-colunas-lados", "celulas": [[0, 0, 0.375, 1], [0.375, 0, 0.25, 1], [0.625, 0, 0.375, 1]]}, {"id": "2-linhas", "celulas": [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]]}, {"id": "3-linhas", "celulas": [[0, 0, 1, 0.333333], [0, 0.333333, 1, 0.333334], [0, 0.666667, 1, 0.333333]]}, {"id": "6-partes", "celulas": [[0, 0, 0.333333, 0.5], [0.333333, 0, 0.333334, 0.5], [0.666667, 0, 0.333333, 0.5], [0, 0.5, 0.333333, 0.5], [0.333333, 0.5, 0.333334, 0.5], [0.666667, 0.5, 0.333333, 0.5]]}] // gerado por gerar.sh a partir de nucleo/divisoes.json
-    readonly property var padrao: ({"painel": "#353c45", "painel_o": 90, "painel_b": "#aab6c3", "painel_bo": 40, "painel_l": 1, "painel_r": 16, "painel_v": 0, "tamanho": 88, "card": "#ffffff", "card_o": 0, "card_b": "#aab6c3", "card_bo": 0, "card_l": 1, "card_r": 9, "celula": "#7d8a98", "celula_o": 36, "celula_b": "#c9d3dd", "celula_bo": 60, "celula_l": 1, "celula_r": 6, "acesa": "#3daee9", "acesa_o": 100, "acesa_b": "#d9f1ff", "acesa_bo": 100, "alvo": "#a9b8c9", "alvo_o": 35, "alvo_b": "#dfe8f2", "alvo_bo": 70, "alvo_l": 1, "alvo_r": 16, "alvo_v": 0, "grade": "#101317", "grade_o": 100, "grade_b": "#aab6c3", "grade_bo": 40, "grade_l": 1, "grade_r": 16, "grade_v": 0, "risco": "#c3ccd6", "risco_o": 65, "fora": []}) // gerado: nucleo/aparencia.json
+    readonly property var padrao: ({"painel": "#353c45", "painel_o": 90, "painel_b": "#aab6c3", "painel_bo": 40, "painel_l": 1, "painel_r": 16, "painel_v": 0, "tamanho": 88, "card": "#ffffff", "card_o": 0, "card_b": "#aab6c3", "card_bo": 0, "card_l": 1, "card_r": 9, "celula": "#7d8a98", "celula_o": 36, "celula_b": "#c9d3dd", "celula_bo": 60, "celula_l": 1, "celula_r": 6, "acesa": "#3daee9", "acesa_o": 100, "acesa_b": "#d9f1ff", "acesa_bo": 100, "alvo": "#a9b8c9", "alvo_o": 35, "alvo_b": "#dfe8f2", "alvo_bo": 70, "alvo_l": 1, "alvo_r": 16, "alvo_v": 0, "grade": "#101317", "grade_o": 100, "grade_b": "#aab6c3", "grade_bo": 40, "grade_l": 1, "grade_r": 16, "grade_v": 0, "acao": "#152229", "acao_b": "#4cb4eb", "acao_l": 1, "segue": 1, "risco": "#c3ccd6", "risco_o": 65, "fora": []}) // gerado: nucleo/aparencia.json
     // ---- a aparencia: o que a pessoa escolheu no programa, por cima do padrao. Fica em kwinrc, grupo Script-tuxgrid
     property var v: padrao
     readonly property var divisoes: { const f = v.fora || [], d = todas.filter(m => f.indexOf(m.id) < 0); return d.length ? d : todas; }
@@ -21,8 +22,46 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         try { dela = JSON.parse(ajuste.le("Aparencia") || "{}"); } catch (e) {}
         const n = {};
         for (const k in padrao) n[k] = typeof dela[k] === typeof padrao[k] && dela[k] !== null ? dela[k] : padrao[k];
+        if (n.segue) { const m = modoDele(); if (m) Object.assign(n, doModo(m, papel())); }
         if (JSON.stringify(n) !== JSON.stringify(v)) { encerra(); if (janela) larga(); v = n; }
     }
+    // segue: gerado de nucleo/segue.js
+    function doModo(m, papel) {
+        const e = c => /^#[0-9a-f]{6}$/i.test(c || ""), num = (v, falta) => typeof v === "number" ? v : falta, lim = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
+        const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), hexa = l => "#" + l.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("");
+        const folha = e(m.folder) ? m.folder : "#3daee9", tom = e(m.tint) ? m.tint : folha, dona = e(m.tint) ? m.tint : e(m.border) ? m.border : folha;
+        const claro = m.scheme === "light" || !m.scheme && m.base === "light";
+        const [r, g, b] = rgb(tom).map(x => x / 255), alto = Math.max(r, g, b), baixo = Math.min(r, g, b), d = alto - baixo, meio = (alto + baixo) / 2;
+        const h = !d ? 0 : alto === r ? ((g - b) / d + 6) % 6 : alto === g ? (b - r) / d + 2 : (r - g) / d + 4, s = !d ? 0 : d / (1 - Math.abs(2 * meio - 1)), cinza = s < .16;
+        const cor = (l, sat) => { const a = sat * Math.min(l, 1 - l); return hexa([0, 8, 4].map(n => { const k = (n + h * 2) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); })); };
+        const base = claro ? [255, 255, 255] : [8, 9, 11], parte = claro ? .13 : .16;
+        const fundo = m.paper === "auto" ? hexa(rgb(dona).map((x, i) => base[i] + (x - base[i]) * parte)) : e(m.paper) ? m.paper : e(papel) ? papel : claro ? "#f5f7fa" : "#101317";
+        const dele = m.frame ? ["frame", "rim", "frame_o"] : m.hem ? ["hem", "hem_w", "hem_o"] : null, fio = dele && m[dele[0]];
+        const cores = m.base === "light" ? [cor(.92, cinza ? .12 : .75), cor(.46, Math.min(s, .75))] : m.base === "dark" ? [cor(.12, cinza ? .1 : .32), cor(.62, Math.max(s, .1))] : [dona, (.299 * rgb(dona)[0] + .587 * rgb(dona)[1] + .114 * rgb(dona)[2]) > 150 ? "#14181d" : "#ffffff"];
+        if (m.base !== "colorful" && e(m.border)) cores[1] = m.border;
+        return { grade: fundo, grade_o: lim(num(m.air, 100), 0, 100), grade_b: fio === "auto" ? dona : e(fio) ? fio : "#aab6c3", grade_bo: fio === "none" ? 0 : dele ? lim(num(m[dele[2]], 100), 0, 100) : 40,
+            grade_l: dele ? lim(num(m[dele[1]], 1), 0, 6) : 1, grade_r: lim(num(m.curve, 16), 0, 28), grade_v: lim(num(m.glass, 0), 0, 100), acao: cores[0], acao_b: cores[1], acao_l: 1 };
+    }
+    // segue: fim
+    property Component leitor: Component { TextEdit { visible: false; textFormat: TextEdit.PlainText } }
+    // so num Qt 6.7 ou mais novo; antes disso nao sai nada, e vale a aparencia propria
+    function arquivo(nome) {
+        const le = leitor.createObject(menuBorda.contentItem);  // um novo a cada vez: o mesmo nao le de novo o mesmo arquivo
+        try { le.textDocument.source = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/" + nome; return le.text; } catch (e) { return ""; } finally { le.destroy(); }
+    }
+    // o modo que o TuxStyle vestiu no sistema, ou nada
+    function modoDele() {
+        try {
+            const c = JSON.parse(arquivo("tuxstyle/config.json")), m = c.worn !== undefined ? c.worn : c.before && Object.keys(c.before).length ? c.mode : null;
+            return m && m.base ? m : null;
+        } catch (e) { return null; }
+    }
+    // a cor das janelas no esquema de cores em uso
+    function papel() {
+        const p = /\[Colors:Window\]\s*\n(?:(?!\[)[^\n]*\n)*?BackgroundNormal=(\d+),(\d+),(\d+)/.exec(arquivo("kdeglobals"));
+        return p ? "#" + p.slice(1, 4).map(x => Math.min(255, +x).toString(16).padStart(2, "0")).join("") : "";
+    }
+    function tinta(c) { c = Qt.color(c); return .299 * c.r + .587 * c.g + .114 * c.b < .55 ? "#eef2f6" : "#14181d"; }
     function cor(qual, opaco) { const c = Qt.color(v[qual]); return Qt.rgba(c.r, c.g, c.b, v[opaco] / 100); }
     readonly property bool escuro: { const c = Qt.color(v.grade); return .299 * c.r + .587 * c.g + .114 * c.b < .55; }  // para o que esta escrito na grade
     property Connections ajustes: Connections { target: KWin.Options; function onConfigChanged() { raiz.aparencia(); } }
@@ -428,6 +467,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         const f = faixa;
         pegada = null;
         if (!f) return;
+        aparencia();
         const n = possiveis(f, p);
         if (!n) return some(900);
         apaga.stop(); acoes = n; Qt.callLater(novasFaixas);
@@ -559,6 +599,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         if (!oferta || janela || puxada) return encerra();
         acha(oferta.saida);
         // todo lugar que a pessoa ainda nao escolheu nesta rodada e oferecido, mesmo que uma janela de antes esteja ali
+        aparencia();
+        if (!oferta) return;
         const c = divisoes[oferta.divisao].celulas.findIndex((r, i) => oferta.feitas.indexOf(i) < 0);
         const outras = KWin.Workspace.stackingOrder.filter(w => serve(w) && !w.minimized && !w.skipTaskbar && mesmoLugar(w, w.output, true) && oferta.postas.indexOf(w) < 0).reverse();
         if (c < 0 || !outras.length) return encerra();
@@ -683,7 +725,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             MouseArea { anchors.fill: parent }
             Grid {
                 id: linhaBotoes
-                x: 8; y: 8; spacing: 4; columns: menuBorda.eixo ? 3 : 1; horizontalItemAlignment: Grid.AlignHCenter
+                x: 8; y: 8; spacing: 6; columns: menuBorda.eixo ? 3 : 1; horizontalItemAlignment: Grid.AlignHCenter
                 readonly property real largo: { let m = 92; for (let i = 0; i < children.length; i++) m = Math.max(m, children[i].quer || 0); return m; }
                 Repeater {
                     model: menuBorda.visible && raiz.acoes ? raiz.acoes.botoes : []  // refeitos a cada vez: escondidos, guardariam o destaque
@@ -695,12 +737,14 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                         readonly property bool cruz: raiz.acoes !== null && !!raiz.acoes.quatro
                         readonly property real quer: letra.implicitWidth + 20
                         readonly property bool deitadas: qual === "girar" ? !menuBorda.eixo : menuBorda.eixo // as janelas do desenho, uma sobre a outra
-                        readonly property color apagada: raiz.escuro ? "#59eef2f6" : "#5914181d"
+                        readonly property color apagada: Qt.alpha(raiz.v.acao_b, .3)
                         width: linhaBotoes.largo; height: 74
-                        radius: Math.max(4, raiz.v.grade_r - 6); opacity: pode ? 1 : .35
-                        color: sobreBotao.containsMouse && pode ? Qt.alpha(raiz.v.acesa, .25) : "transparent"
+                        radius: Math.max(4, raiz.v.grade_r - 6)
+                        color: sobreBotao.containsMouse && pode ? Qt.tint(raiz.v.acao, Qt.alpha(raiz.v.acao_b, .22)) : raiz.v.acao   // sempre inteiro: a opacidade e so do fundo
+                        border.width: raiz.v.acao_l; border.color: sobreBotao.containsMouse && pode ? raiz.v.acao_b : Qt.alpha(raiz.v.acao_b, .45)
                         Item {
                             id: desenhoAcao
+                            opacity: botao.pode ? 1 : .35
                             anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: 46; height: 32
                             Repeater {
                                 model: botao.cruz ? 4 : 2
@@ -711,20 +755,20 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                                     readonly property int c: botao.cruz ? index % 2 : col ? index : 0
                                     readonly property int l: botao.cruz ? index >> 1 : lin ? index : 0
                                     width: col ? 22 : 46; height: lin ? 15 : 32; x: c * 24; y: l * 17; radius: 4
-                                    color: (botao.qual === "lados" ? c === 0 : botao.qual === "alturas" ? l === 0 : botao.qual === "diagonal" && c === l) ? raiz.v.acesa : botao.apagada
+                                    color: (botao.qual === "lados" ? c === 0 : botao.qual === "alturas" ? l === 0 : botao.qual === "diagonal" && c === l) ? Qt.alpha(raiz.v.acao_b, .75) : botao.apagada
                                 }
                             }
-                            Rectangle { visible: botao.qual === "meio"; anchors.centerIn: parent; width: botao.deitadas ? 52 : 3; height: botao.deitadas ? 3 : 38; radius: 1.5; color: raiz.v.acesa }
+                            Rectangle { visible: botao.qual === "meio"; anchors.centerIn: parent; width: botao.deitadas ? 52 : 3; height: botao.deitadas ? 3 : 38; radius: 1.5; color: raiz.v.acao_b }
                             Shape {
                                 visible: botao.qual !== "meio"; anchors.centerIn: parent; width: 24; height: 24; preferredRendererType: Shape.CurveRenderer
                                 rotation: botao.qual === "alturas" ? 90 : 0
                                 ShapePath {
-                                    fillColor: "transparent"; strokeColor: raiz.escuro ? "#ffffff" : "#14181d"; strokeWidth: 2; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
+                                    fillColor: "transparent"; strokeColor: raiz.tinta(raiz.v.acao); strokeWidth: 2; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
                                     PathSvg { path: botao.qual === "girar" ? "M18.500 9.200A7.300 7.300 0 1 0 19.300 12.500M19.200 4.500V9.500H14.200" : botao.qual === "diagonal" ? "M5.500 5.500L18.500 18.500M5.500 10.500V5.500H10.500M18.500 13.500V18.500H13.500" : "M4 8.500H20M16.500 5L20 8.500L16.500 12M20 15.500H4M7.500 12L4 15.500L7.500 19" }
                                 }
                             }
                         }
-                        Text { id: letra; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 9 } text: raiz.nome(botao.qual); font.pixelSize: 12; color: raiz.escuro ? "#eef2f6" : "#14181d" }
+                        Text { id: letra; opacity: botao.pode ? 1 : .4; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 9 } text: raiz.nome(botao.qual); font.pixelSize: 12; color: raiz.tinta(raiz.v.acao) }
                         MouseArea { id: sobreBotao; anchors.fill: parent; hoverEnabled: true; cursorShape: botao.pode ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: if (botao.pode) Qt.callLater(raiz.faz, botao.qual) }
                     }
                 }
@@ -774,13 +818,13 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                         id: cartao
                         required property var modelData
                         width: Math.floor(grade.medida.l); height: Math.floor(grade.medida.a)
-                        radius: Math.min(12, raiz.v.grade_r); color: sobre.containsMouse ? Qt.alpha(raiz.v.acesa, .25) : raiz.escuro ? "#1affffff" : "#1a000000"
-                        border.width: 1; border.color: sobre.containsMouse ? raiz.v.acesa : "#33aab6c3"
+                        radius: Math.min(12, raiz.v.grade_r); color: sobre.containsMouse ? Qt.tint(raiz.v.acao, Qt.alpha(raiz.v.acao_b, .22)) : raiz.v.acao
+                        border.width: raiz.v.acao_l; border.color: sobre.containsMouse ? raiz.v.acao_b : Qt.alpha(raiz.v.acao_b, .45)
                         Kirigami.Icon { id: icone; x: 9; y: 7; width: 18; height: 18; source: cartao.modelData ? cartao.modelData.icon : "" }
                         Text {
                             anchors { left: icone.right; leftMargin: 7; right: parent.right; rightMargin: 9; verticalCenter: icone.verticalCenter }
                             text: cartao.modelData ? cartao.modelData.caption : ""; textFormat: Text.PlainText
-                            color: raiz.escuro ? "#eef2f6" : "#14181d"; font.pixelSize: 12; elide: Text.ElideRight
+                            color: raiz.tinta(raiz.v.acao); font.pixelSize: 12; elide: Text.ElideRight
                         }
                         KWin.WindowThumbnail { x: 7; y: 31; width: parent.width - 14; height: parent.height - 38; wId: cartao.modelData ? cartao.modelData.internalId : "" }
                         MouseArea { id: sobre; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.escolhe(cartao.modelData) }
