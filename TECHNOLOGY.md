@@ -40,7 +40,7 @@ The settings program is separate. It writes only what differs from the defaults 
 
 ## Engineering decisions
 
-1. **Following a finger that KWin does not report.** On a touch screen the position of the pointer stays still, and scripts are not told where the finger is. The script notices that the window moves while the pointer does not, and uses the middle of the title bar as the point. With the panel open, the point moves 1.6 times what the finger moves, to reach both ends, and small tremors are ignored. All this is in `segue()`, in [tuxgrid.qml](kwin/contents/ui/tuxgrid.qml).
+1. **Following a finger that KWin does not report.** On a touch screen the position of the pointer stays still, and scripts are not told where the finger is. The script notices that the window moves while the pointer does not, and finds the finger by a side effect: KWin keeps a moving window at "finger minus a fixed fraction of its size". When the panel opens the script halves the window, already hidden behind its thumbnail, and the jump reveals the fraction, so from there on it knows the exact point. Small tremors are ignored. All this is in `segue()`, in [tuxgrid.qml](kwin/contents/ui/tuxgrid.qml).
 2. **Borders that move together, without a tree of tiles.** Tiling managers keep a fixed structure, and here the person can mix layouts and move windows freely. When a border is grabbed, `agarra()` looks for the windows that touch that line at that moment, one leading to the next, and works out how far each one can shrink. Any arrangement of windows works, and the line stops at the smallest size of a window.
 3. **Clicks on a border, which KWin does not announce.** To show a handle and receive the click, the script places a narrow transparent strip over the line, only while the pointer is on it. With a finger there is no hovering, so the strips are kept ready. At a crossing of four windows the area that takes clicks has the shape of a cross, so that it does not cover the window buttons in the corners.
 4. **Glass without a compiled effect.** A KWin effect in C++ would have to be built for each version of KWin. The `Vidro` component draws live thumbnails of the windows behind, blurs them and cuts them to the round corners. It is made only of parts that KWin and Qt Quick already offer to scripts.
@@ -50,7 +50,7 @@ The settings program is separate. It writes only what differs from the defaults 
 
 ## Numbers
 
-Counted in this repository, version 0.5.1.
+Counted in this repository, version 0.5.2.
 
 | What | Count |
 |---|---|

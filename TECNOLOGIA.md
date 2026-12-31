@@ -40,7 +40,7 @@ O programa de ajustes é separado. Ele grava só o que difere do padrão e pede 
 
 ## Decisões de engenharia
 
-1. **Acompanhar um dedo que o KWin não informa.** Na tela de toque a posição do ponteiro fica parada, e o script não recebe onde o dedo está. O script percebe que a janela anda e o ponteiro não, e usa o meio da barra de título como ponto. Com o painel aberto, o ponto anda 1,6 vez o que o dedo anda, para alcançar as duas pontas, e pequenos tremores são ignorados. Tudo isso está em `segue()`, no [tuxgrid.qml](kwin/contents/ui/tuxgrid.qml).
+1. **Acompanhar um dedo que o KWin não informa.** Na tela de toque a posição do ponteiro fica parada, e o script não recebe onde o dedo está. O script percebe que a janela anda e o ponteiro não, e descobre o dedo por um efeito colateral: o KWin mantém a janela em "dedo menos uma fração fixa do tamanho dela". Quando o painel abre, o script reduz a janela à metade, já escondida atrás da miniatura, e o salto revela a fração; dali em diante ele sabe o ponto exato. Pequenos tremores são ignorados. Tudo isso está em `segue()`, no [tuxgrid.qml](kwin/contents/ui/tuxgrid.qml).
 2. **Bordas que andam juntas, sem árvore de divisões.** Gerenciadores em mosaico mantêm uma estrutura fixa, e aqui a pessoa pode misturar divisões e mover janelas livremente. Quando uma borda é puxada, o `agarra()` procura as janelas que encostam naquela linha naquele momento, uma levando à outra, e calcula até onde cada uma pode encolher. Qualquer arranjo de janelas funciona, e a linha para no menor tamanho de uma janela.
 3. **Cliques na borda, que o KWin não avisa.** Para mostrar um pegador e receber o clique, o script coloca uma faixa transparente e estreita sobre a linha, só enquanto o ponteiro está nela. O dedo não passa por cima antes de tocar, então para ele as faixas ficam prontas. No cruzamento de quatro janelas a área que recebe cliques tem forma de cruz, para não cobrir os botões das janelas nos cantos.
 4. **Vidro sem efeito compilado.** Um efeito do KWin em C++ precisaria ser compilado para cada versão do KWin. O componente `Vidro` desenha miniaturas vivas das janelas de trás, desfoca e recorta nos cantos redondos. Ele usa só peças que o KWin e o Qt Quick já oferecem aos scripts.
@@ -50,7 +50,7 @@ O programa de ajustes é separado. Ele grava só o que difere do padrão e pede 
 
 ## Números
 
-Contados neste repositório, versão 0.5.1.
+Contados neste repositório, versão 0.5.2.
 
 | O quê | Quantidade |
 |---|---|

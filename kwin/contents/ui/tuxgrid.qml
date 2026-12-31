@@ -120,6 +120,26 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     property point inicio: Qt.point(0, 0)   // cursor ao comecar
     property point origem: Qt.point(0, 0)   // canto da janela ao comecar
     property real passoX: 0
+    // o KWin poe a janela em "dedo menos fracao x tamanho": quando o tamanho muda no meio do arrasto, o salto dela conta onde o dedo pegou
+    property var agarrou: null            // a fracao da janela em que o dedo esta: { x, y }, ou nada enquanto nao se sabe
+    property var passo: null           // a geometria do passo anterior
+    property var encolhida: null       // o tamanho a devolver: com o painel aberto a janela, escondida, diminui para revelar o dedo
+    function descobre(g) {
+        const a = passo; passo = Qt.rect(g.x, g.y, g.width, g.height);
+        if (!a || agarrou || Math.abs(a.width - g.width) < 60) return;
+        const x = (a.x - g.x) / (g.width - a.width), dh = g.height - a.height, y = Math.abs(dh) < 60 ? 0 : (a.y - g.y) / dh;
+        agarrou = { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(y, 40 / Math.max(1, g.height))) };
+    }
+    function encolhe() {
+        const f = janela.frameGeometry;
+        if (!toque || agarrou || encolhida || f.width < 240) return;
+        encolhida = { w: f.width, h: f.height };
+        janela.frameGeometry = Qt.rect(f.x, f.y, Math.round(f.width / 2), Math.round(f.height / 2));
+    }
+    function devolve(w) {
+        const t = encolhida, f = w.frameGeometry; encolhida = null;
+        if (t && !w.maximizeMode) w.frameGeometry = Qt.rect(Math.round(f.x + (agarrou ? agarrou.x : .5) * (f.width - t.w)), f.y, t.w, t.h);
+    }
     property var tamanhos: ({})        // o tamanho que cada janela tinha antes de encaixar
     readonly property bool miniatura: aberto && janela !== null
 
@@ -559,30 +579,35 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     function comecou(w) {
         if (!w.move || !serve(w)) return;
-        janela = w; opacidadeAntes = w.opacity; aberto = false; divisao = celula = -1; toque = false;
+        janela = w; opacidadeAntes = w.opacity; aberto = false; divisao = celula = -1; toque = false; agarrou = passo = encolhida = null;
         saidaVista = null;
         inicio = Qt.point(KWin.Workspace.cursorPos.x, KWin.Workspace.cursorPos.y); origem = Qt.point(w.frameGeometry.x, w.frameGeometry.y);
         segue();
     }
     function firme(novo, antes) { const d = novo - antes; return Math.abs(d) <= 2.5 ? antes : novo - Math.sign(d) * 2.5; }
-    function segue() {
+    function segue(novo) {
         if (!janela) return;
-        const p = KWin.Workspace.cursorPos, f = janela.frameGeometry, mexeu = p.x !== inicio.x || p.y !== inicio.y;
+        const p = KWin.Workspace.cursorPos, f = novo || janela.frameGeometry, mexeu = p.x !== inicio.x || p.y !== inicio.y;
         toque = !mexeu && (toque || Math.abs(f.x - origem.x) + Math.abs(f.y - origem.y) > 3);
         const saida = (!toque && KWin.Workspace.screenAt(p)) || janela.output, g = saida.geometry;
         if (g.x !== tela.x || g.y !== tela.y || g.width !== tela.width || g.height !== tela.height) tela = Qt.rect(g.x, g.y, g.width, g.height);
         const u = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea, saida, KWin.Workspace.currentDesktop);
         util = Qt.rect(u.x, u.y, u.width, u.height);
         if (saida !== saidaVista) { saidaVista = saida; acha(saida); }
-        if (toque) { // o ponto e o meio da barra de titulo; com o painel aberto ele anda mais que o dedo, para alcancar as pontas
-            // dedo nenhum fica imovel: com o painel aberto, o que ele treme nao passa para a miniatura
-            const agoraX = f.x + f.width / 2 - g.x, agoraY = f.y - g.y + 16, meioX = aberto ? firme(agoraX, passoX) : agoraX, borda = painel.x + 14;
-            const x = aberto ? cursor.x + (meioX - passoX) * 1.6 : meioX;
+        if (toque && novo) descobre(novo);
+        const sabia = passoX === -1e6;
+        if (toque && agarrou) { // o ponto e o proprio dedo. Ele nunca fica imovel: com o painel aberto, o que treme nao passa para a miniatura
+            const x = f.x + agarrou.x * f.width - g.x, y = f.y + (agarrou.y * f.height || 16) - g.y;
+            cursor = aberto && sabia ? Qt.point(firme(x, cursor.x), firme(y, cursor.y)) : Qt.point(x, y);
+            passoX = -1e6;
+        } else if (toque) { // enquanto nao se sabe: o meio da barra de titulo, que com o painel aberto anda mais que o dedo para alcancar as pontas
+            const agoraX = f.x + f.width / 2 - g.x, agoraY = f.y - g.y + 16, meioX = aberto && !sabia ? firme(agoraX, passoX) : agoraX, borda = painel.x + 14;
+            const x = aberto && !sabia ? cursor.x + (meioX - passoX) * 1.6 : meioX;
             cursor = Qt.point(aberto ? Math.max(borda, Math.min(tela.width - borda, x)) : x, aberto ? firme(agoraY, cursor.y) : agoraY);
             passoX = meioX;
         } else cursor = Qt.point(p.x - g.x, p.y - g.y);
         const meio = Math.abs(cursor.x - tela.width / 2), folga = aberto ? 60 : 0;
-        aberto = (mexeu || toque) && cursor.y < painel.topo + painel.height * (aberto ? 1 : .6) + folga && meio < painel.width / 2 + 40 + folga;
+        aberto = (mexeu || toque) && cursor.y < painel.topo + painel.height * (aberto ? 1 : .6) + folga && ((toque && !agarrou) || meio < painel.width / 2 + 40 + folga);
         let d = -1, c = -1;
         if (aberto) {
             for (let i = 0; i < desenhos.count && d < 0; i++) {
@@ -597,10 +622,11 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     }
     function terminou(w) {
         if (w !== janela) return;
-        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, outras = vizinhas.slice(), onde = escolheu ? raiz.divisoes[divisao].celulas[celula] : null;
+        const id = String(w.internalId), escolheu = celula >= 0, r = escolheu ? lugar(divisao, celula) : null, antes = tamanhos[id], dedo = toque, parte0 = agarrou ? agarrou.x : .5, outras = vizinhas.slice(), onde = escolheu ? raiz.divisoes[divisao].celulas[celula] : null;
         const qual = divisao, qualCelula = celula, saida = saidaVista;
         larga();
         if (!onde) delete celulas[id];
+        if (escolheu) encolhida = null; else devolve(w);
         if (escolheu) {
             encaixa(w, r, onde, outras, inicial);
             oferece(saida, qual, [qualCelula], [w]);
@@ -608,8 +634,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             delete tamanhos[id];
             const g = w.frameGeometry;
             if (!w.tile && w.maximizeMode === 0) {
-                const p = KWin.Workspace.cursorPos, parte = dedo ? .5 : (p.x - g.x) / Math.max(1, g.width);
-                w.frameGeometry = Qt.rect(Math.round((dedo ? g.x + g.width / 2 : p.x) - parte * antes.w), g.y, antes.w, antes.h);
+                const p = KWin.Workspace.cursorPos, parte = dedo ? parte0 : (p.x - g.x) / Math.max(1, g.width);
+                w.frameGeometry = Qt.rect(Math.round((dedo ? g.x + g.width * parte0 : p.x) - parte * antes.w), g.y, antes.w, antes.h);
             }
         }
     }
@@ -661,15 +687,15 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         janela = null; aberto = false; divisao = celula = -1;
     }
     // a miniatura e um retrato: tira a foto primeiro e so depois esconde a janela (escondida, ela sairia vazia)
-    onMiniaturaChanged: if (miniatura) esconde.restart(); else { esconde.stop(); if (janela) janela.opacity = opacidadeAntes; }
-    property Timer esconde: Timer { interval: 40; onTriggered: if (raiz.miniatura) raiz.janela.opacity = 0 }
+    onMiniaturaChanged: if (miniatura) esconde.restart(); else { esconde.stop(); if (janela) { janela.opacity = opacidadeAntes; devolve(janela); } }
+    property Timer esconde: Timer { interval: 40; onTriggered: if (raiz.miniatura) { raiz.janela.opacity = 0; raiz.encolhe(); } }
 
     property var ligacoes: []
     function liga(sinal, f) { sinal.connect(f); ligacoes.push(() => sinal.disconnect(f)); }
     function cuida(w) {
         if (!w || !w.normalWindow) return;
         liga(w.interactiveMoveResizeStarted, () => { encerra(); inicial = w.maximizeMode ? null : { w: w.frameGeometry.width, h: w.frameGeometry.height }; faixas = []; if (w.resize) { fios = [null, null]; agarra(w); } else comecou(w); });
-        liga(w.interactiveMoveResizeStepped, g => { if (w === janela) segue(); else if (w.resize) { const c = puxada && puxada.w === w ? leva(g) : null; realca(w, c || [pontas(g, 0), pontas(g, 1)]); } });
+        liga(w.interactiveMoveResizeStepped, g => { if (w === janela) segue(g); else if (w.resize) { const c = puxada && puxada.w === w ? leva(g) : null; realca(w, c || [pontas(g, 0), pontas(g, 1)]); } });
         liga(w.interactiveMoveResizeFinished, () => { if (janela === w) comDedo = toque; solta(w); terminou(w); some(150); refaz.restart(); });
         liga(w.closed, () => { if (faixas.some(f => f.a === w || f.b === w || f.quatro && f.quatro.indexOf(w) >= 0)) { pegada = null; levando = false; some(150); Qt.callLater(novasFaixas); }
             if (acoes && (acoes.quatro || acoes.a.concat(acoes.b)).some(j => j.w === w)) fechaAcoes();

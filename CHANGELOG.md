@@ -2,6 +2,10 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.5.2 (2026-12-31)
+
+- **With the finger, the layout that lights up is the one under the finger**, wherever the window was held. Before, the panel followed the middle of the title bar.
+
 ## 0.5.1 (2026-12-31)
 
 - With the finger, the small window that follows it in the panel stays still when the finger stops.
