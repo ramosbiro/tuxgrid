@@ -33,18 +33,20 @@ Atualização automática: verifica aqui, a cada hora, se há uma versão nova. 
 
 ## O que ainda não tem
 
-Esta é a versão 0.4. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
+Esta é a versão 0.5. São os próximos passos, não promessas; [docs/ROTEIRO.md](docs/ROTEIRO.md) tem os detalhes.
 
 - As divisões no botão de maximizar.
-- Borda em destaque: a linha entre as janelas acende sob o ponteiro e mostra três pontos; arraste para redimensionar, clique nos pontos para trocar, dividir ou girar.
 - Pacotes rpm, deb e Arch.
 - Outros desktops: GNOME, X11, Hyprland e Sway.
 
-## Como é feito
+## Tecnologia
 
-- `nucleo/divisoes.json`: as divisões, em frações da área útil da tela. Todos os desktops leem daqui; `gerar.sh` repassa.
-- `kwin/`: o script do KWin, em QML.
-- `testes/`: mouse e dedo simulados, para uma sessão de teste do KWin.
+- **Stack:** QML e JavaScript dentro do KWin; Python, GTK 3 e WebKitGTK no programa de ajustes; timer de usuário do systemd na atualização.
+- **Ideia central:** as divisões são frações da tela, em `nucleo/divisoes.json`. O `gerar.sh` as passa ao script (`kwin/`) e ao programa de ajustes, e os outros desktops lerão o mesmo arquivo.
+- **Bordas:** não há árvore fixa de divisões. As janelas que encostam em uma linha são encontradas quando ela é puxada.
+- **Testes:** `testes/` tem mouse e dedo simulados, para uma sessão de teste do KWin. As atualizações são conferidas por SHA-256.
+
+As decisões, os números e os limites estão em [TECNOLOGIA.md](TECNOLOGIA.md).
 
 ## Licença
 

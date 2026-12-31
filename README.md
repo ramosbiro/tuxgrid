@@ -33,18 +33,20 @@ Updates are automatic: it checks here for a new version every hour. `./instalar.
 
 ## Not there yet
 
-This is version 0.4. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
+This is version 0.5. These are the next steps, not promises; [docs/ROTEIRO.md](docs/ROTEIRO.md) has the details.
 
 - The layouts on the maximize button.
-- Highlighted border: the line between the windows lights up under the pointer and shows three dots; drag it to resize, click the dots to swap, split or rotate.
 - Packages for rpm, deb and Arch.
 - Other desktops: GNOME, X11, Hyprland and Sway.
 
-## How it is built
+## How it is made
 
-- `nucleo/divisoes.json`: the layouts, as fractions of the usable area of the screen. Every desktop reads them from here; `gerar.sh` passes them on.
-- `kwin/`: the KWin script, in QML.
-- `testes/`: a simulated mouse and finger, for a test session of KWin.
+- **Stack:** QML and JavaScript inside KWin; Python, GTK 3 and WebKitGTK in the settings program; a systemd user timer for updates.
+- **Central idea:** the layouts are fractions of the screen, in `nucleo/divisoes.json`. `gerar.sh` passes them to the script (`kwin/`) and to the settings program, and other desktops will read the same file.
+- **Borders:** there is no fixed tree of tiles. The windows that touch a line are found when it is grabbed.
+- **Tests:** `testes/` has a simulated mouse and finger, for a test session of KWin. Updates are checked by SHA-256.
+
+The decisions, numbers and limits are in [TECHNOLOGY.md](TECHNOLOGY.md).
 
 ## License
 
