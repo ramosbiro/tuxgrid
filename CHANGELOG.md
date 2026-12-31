@@ -2,7 +2,7 @@
 
 This project follows [semantic versioning](https://semver.org).
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-31)
 
 - **The border shows a handle.** With the pointer on it, a thin line lights up between two windows and opens in the middle around three dots, on the color of the windows. Hold and drag anywhere on it, the dots too, to resize. Click the dots for the actions, in a panel that follows the border: on an upright one it stands up, with **Swap sides**, **Split in half** and **Rotate**; on a lying one it lies down, and the swap is between top and bottom.
 - **Where four windows meet** the handle is a star, with a dot for each point, shows up with the borders that reach it, and swaps the sides, top and bottom, or diagonally, all four at once. Dragging that point resizes them all.
