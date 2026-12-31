@@ -324,15 +324,22 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     property Timer demora: Timer { interval: 90; onTriggered: if (raiz.livre() && !raiz.comDedo && raiz.faixas.length === 1) raiz.acende(raiz.faixas[0]) }  // so passou por cima: nao acende
     function centro(f) { const m = f.quatro ? f.y0 : (f.y0 + f.y1) / 2; return f.eixo ? Qt.point(m, f.x0) : Qt.point(f.x0, m); }
     function comprido(f) { return f.quatro ? 28 : Math.max(36, Math.min(80, f.y1 - f.y0 - 8)); }
-    function areaPega(f) {
-        const c = centro(f), l = (comprido(f) + (comDedo ? 16 : 0)) / 2, g = f.quatro ? l : comDedo ? 20 : 10;
-        return f.eixo ? Qt.rect(c.x - l, c.y - g, 2 * l, 2 * g) : Qt.rect(c.x - g, c.y - l, 2 * g, 2 * l);
+    // onde o clique vale. Logo abaixo de uma linha deitada, e nos cantos do cruzamento, ficam os botoes de minimizar, maximizar e fechar:
+    // na estrela o clique vale so em cima dos riscos, em cruz, e o dedo pega mais da janela de cima do que do titulo da de baixo
+    property var barras: []
+    function areasPega(f) {
+        const c = centro(f), acima = comDedo ? 14 : 5, abaixo = comDedo ? 6 : 5, lado = comDedo ? 10 : 5;
+        if (f.quatro) return [Qt.rect(c.x - 26, c.y - acima, 52, acima + abaixo), Qt.rect(c.x - lado, c.y - 26, 2 * lado, 52)];
+        const l = (comprido(f) + (comDedo ? 16 : 0)) / 2, g = comDedo ? 20 : 10;
+        if (!f.eixo) return [Qt.rect(c.x - g, c.y - l, 2 * g, 2 * l)];
+        const baixo = comDedo || (f.y1 - f.y0) / 2 - l < 110 ? abaixo : 10;  // numa janela estreita os botoes chegam perto do meio
+        return [Qt.rect(c.x - l, c.y - (comDedo ? 16 : 10), 2 * l, (comDedo ? 16 : 10) + baixo)];
     }
-    function noPegador(f, p) { const r = areaPega(f); return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height; }
+    function noPegador(f, p) { return (f === marcada ? barras : areasPega(f)).some(r => p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height); }
     function acende(f) {
         if (!f || f.a.deleted || f.b.deleted) return;
         const vao = (l, e) => [Math.min(...l.map(m => pontas(m.j.g, e)[0])), Math.max(...l.map(m => pontas(m.j.g, e)[1]))];
-        if (marcada !== f) { aparencia(); marcada = f; temAcoes = possiveis(f, centro(f)) !== null;
+        if (marcada !== f) { aparencia(); marcada = f; barras = areasPega(f); temAcoes = possiveis(f, centro(f)) !== null;
             cruzes = f.quatro ? [] : [f.y0, f.y1].map(m => noCruzamento(f.eixo ? Qt.point(m, f.x0) : Qt.point(f.x0, m), encosto + 1)).filter(c => c && possiveis(c, centro(c))).map(centro); }
         fios = [null, null];
         if (f.quatro) {
@@ -356,7 +363,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         if (!livre()) return;
         const p = KWin.Workspace.cursorPos;
         if (!comDedo && aceso && marcada && faixas.length === 1 && faixas[0] === marcada && noPegador(marcada, p)) return apaga.stop();  // o pegador e mais largo que a linha
-        const l = naLinha(p), n = noCruzamento(p, l ? 14 : 6) || l, f = faixas[0];  // em cima da linha, o botao redondo inteiro vale
+        const l = naLinha(p), n = noCruzamento(p, l ? 26 : 5) || l, f = faixas[0];  // em cima da linha, o botao redondo inteiro vale
         if (faixas.length > 1 || !n !== !f || n && f && (n.a !== f.a || n.b !== f.b || n.x0 !== f.x0 || n.y0 !== f.y0 || n.y1 !== f.y1 || !n.quatro !== !f.quatro)) faixas = n ? [n] : [];
         if (comDedo) return;
         if (!n) { demora.stop(); if (!apaga.running) some(220); }
@@ -374,6 +381,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         }
         // os cruzamentos por ultimo, para ficarem por cima das linhas
         for (const w1 of w) { const g = w1.frameGeometry, c = noCruzamento(Qt.point(g.x + g.width, g.y + g.height), 1); if (c && c.a === w1) n.push(c); }
+        for (const f of n) f.tem = possiveis(f, centro(f)) !== null;
         faixas = n;
     }
     // as duas janelas da frente neste ponto se encostam nele?
@@ -692,14 +700,30 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
             color: "transparent"
             readonly property bool cruz: !!modelData.quatro
-            readonly property int lado: raiz.comDedo ? 16 : 6
-            x: cruz ? modelData.x0 - lado : modelData.eixo ? modelData.y0 : modelData.x0 - folga; y: cruz ? modelData.y0 - lado : modelData.eixo ? modelData.x0 - folga : modelData.y0
-            width: cruz ? 2 * lado : modelData.eixo ? modelData.y1 - modelData.y0 : 2 * folga; height: cruz ? 2 * lado : modelData.eixo ? 2 * folga : modelData.y1 - modelData.y0
-            // o dedo nao passa por cima antes: os pontos ficam sempre ali, apagados
-            property bool tem: false
-            Component.onCompleted: tem = raiz.comDedo && raiz.possiveis(modelData, raiz.centro(modelData)) !== null
-            Chanfro { anchors.centerIn: parent; cruz: alca.cruz; eixo: alca.modelData.eixo; longo: raiz.comprido(alca.modelData); opacity: alca.tem && raiz.comDedo && !(raiz.aceso && raiz.marcada === alca.modelData) && !raiz.acoes ? .5 : 0; Behavior on opacity { NumberAnimation { duration: 140 } } }
+            readonly property int acima: raiz.comDedo ? 14 : cruz ? 5 : 4
+            readonly property int abaixo: raiz.comDedo ? 6 : cruz ? 5 : 4
+            x: modelData.eixo && !cruz ? modelData.y0 : modelData.x0 - folga; y: cruz ? modelData.y0 - acima : modelData.eixo ? modelData.x0 - acima : modelData.y0
+            width: modelData.eixo && !cruz ? modelData.y1 - modelData.y0 : 2 * folga; height: cruz || modelData.eixo ? acima + abaixo : modelData.y1 - modelData.y0
             Pega { f: alca.modelData; onde: Qt.point(alca.x, alca.y); cursorShape: alca.cruz ? Qt.SizeAllCursor : alca.modelData.eixo ? Qt.SplitVCursor : Qt.SplitHCursor }
+        }
+    }
+    // o dedo nao passa por cima antes: os pontos ficam sempre ali, apagados. O desenho e maior que o lugar do toque
+    property Instantiator marcas: Instantiator {
+        model: raiz.comDedo ? raiz.faixas.filter(f => f.tem) : []
+        delegate: Window {
+            id: marca
+            required property var modelData
+            readonly property bool cruz: !!modelData.quatro
+            readonly property point meio: raiz.centro(modelData)
+            title: "TuxGrid"; visible: true; color: "transparent"
+            flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
+            x: meio.x - width / 2; y: meio.y - height / 2; width: sinal.width; height: sinal.height
+            Chanfro {
+                id: sinal
+                cruz: marca.cruz; eixo: marca.modelData.eixo; longo: raiz.comprido(marca.modelData)
+                opacity: raiz.acoes || raiz.aceso && (raiz.marcada === marca.modelData || raiz.cruzes.some(c => cruz && c.x === marca.meio.x && c.y === marca.meio.y)) ? 0 : .5
+                Behavior on opacity { NumberAnimation { duration: 140 } }
+            }
         }
     }
     component Pega: MouseArea {
@@ -712,20 +736,19 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         onReleased: m => raiz.largaBorda(p(m))
         onCanceled: raiz.largaBorda(null)
     }
-    // o lugar do clique no pegador, mais largo que a linha. Parado durante o arrasto, como a faixa
-    property Window pega: Window {
-        id: pega
-        title: "TuxGrid"
-        readonly property bool vale: raiz.aceso && raiz.temAcoes && raiz.marcada !== null && !raiz.acoes
-        property var f: null
-        readonly property rect r: f ? raiz.areaPega(f) : Qt.rect(0, 0, 1, 1)
-        onValeChanged: if (vale) f = raiz.marcada
-        property Connections troca: Connections { target: raiz; function onMarcadaChanged() { if (pega.vale) pega.f = raiz.marcada; } }
-        visible: vale
-        flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
-        color: "transparent"
-        x: r.x; y: r.y; width: r.width; height: r.height
-        Pega { f: pega.f; onde: Qt.point(pega.x, pega.y); hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
+    // o lugar do clique no pegador. Parado durante o arrasto, como a faixa
+    property Instantiator pega: Instantiator {
+        model: raiz.aceso && raiz.temAcoes && raiz.marcada !== null && !raiz.acoes ? raiz.barras : []
+        delegate: Window {
+            id: barra
+            required property var modelData
+            property var f: null
+            Component.onCompleted: f = raiz.marcada
+            title: "TuxGrid"; visible: true; color: "transparent"
+            flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus
+            x: modelData.x; y: modelData.y; width: modelData.width; height: modelData.height
+            Pega { f: barra.f; onde: Qt.point(barra.x, barra.y); hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
+        }
     }
 
     property Window linhas: Window {
@@ -751,7 +774,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
                 const c = [], n = [];
                 if (pegador.f !== null && pegador.opacity > 0 && (pegador.cruz || pegador.f.eixo === eixo)) {
                     c.push([eixo ? pegador.px : pegador.py, pegador.longo / 2 - .5]);
-                    if (pegador.ha && !raiz.levando) for (const p of raiz.cruzes) c.push([eixo ? p.x : p.y, 13.5]);
+                    if (pegador.ha && !raiz.levando) for (const p of raiz.cruzes) c.push([eixo ? p.x : p.y, 25.5]);
                 }
                 let de = 0;
                 for (const [m, l] of c.sort((a, b) => a[0] - b[0])) { n.push([de, Math.min(tam, m - comeco - l)]); de = m - comeco + l; }
@@ -779,7 +802,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             onHaChanged: if (ha) f = raiz.marcada
             onAgoraChanged: if (ha) f = raiz.marcada
             readonly property bool cruz: f !== null && !!f.quatro
-            readonly property real longo: f ? raiz.comprido(f) : 80
+            readonly property real longo: cruz ? 52 : f ? raiz.comprido(f) : 80
             readonly property point meio: f ? raiz.centro(f) : Qt.point(0, 0)
             // acompanha a linha enquanto ela e arrastada
             readonly property real px: f && (cruz || !f.eixo) && em_pe.ultimo ? em_pe.ultimo.p : meio.x
@@ -800,8 +823,14 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         property bool cruz: false
         property int eixo: 0
         property real longo: 28
-        width: cruz ? 28 : eixo ? longo : 18; height: cruz ? 28 : eixo ? 18 : longo
-        Rectangle { visible: ch.cruz; anchors.fill: parent; radius: width / 2; color: raiz.cor("grade", "grade_o"); border.width: 1.5; border.color: raiz.v.acao_b; antialiasing: true }
+        width: cruz ? 52 : eixo ? longo : 18; height: cruz ? 52 : eixo ? 18 : longo
+        Shape {  // a estrela que sobra entre quatro cantos redondos, com um raio maior que o das janelas
+            visible: ch.cruz; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: 1.5; strokeColor: raiz.v.acao_b; fillColor: raiz.cor("grade", "grade_o"); joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M26 0A26 26 0 0 0 52 26A26 26 0 0 0 26 52A26 26 0 0 0 0 26A26 26 0 0 0 26 0Z" }
+            }
+        }
         Shape {
             visible: !ch.cruz; anchors.centerIn: parent; width: 18; height: ch.longo; rotation: ch.eixo ? 90 : 0; preferredRendererType: Shape.CurveRenderer
             ShapePath {
@@ -810,12 +839,13 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
             }
         }
         Repeater {
-            model: 3
+            model: ch.cruz ? 4 : 3   // na estrela, um para cada ponta
             Rectangle {
                 required property int index
-                readonly property real d: (index - 1) * (ch.cruz ? 7 : Math.min(11, ch.longo / 6))
+                readonly property real d: ch.cruz ? (index < 2 ? -8 : 8) : (index - 1) * Math.min(11, ch.longo / 6)
+                readonly property bool deitado: ch.cruz ? index % 2 === 0 : ch.eixo === 1
                 width: 4; height: 4; radius: 2; color: raiz.tinta(raiz.v.grade)
-                x: (ch.width - 4) / 2 + (ch.cruz || ch.eixo ? d : 0); y: (ch.height - 4) / 2 + (ch.cruz || ch.eixo ? 0 : d)
+                x: (ch.width - 4) / 2 + (deitado ? d : 0); y: (ch.height - 4) / 2 + (deitado ? 0 : d)
             }
         }
     }
