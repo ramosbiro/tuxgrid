@@ -163,5 +163,5 @@ let first = "en";
 try { first = localStorage.lang || (navigator.language.startsWith("pt") ? "pt" : "en"); } catch (_) {}
 if (first === "pt") speak("pt");
 // the other languages, with the flags; without them the button above goes on
-import("/idiomas/vida.js?v=2").then(m => m.page(button, new URL("textos.js?v=1", document.baseURI).href, (k, say) => { speak(k === "pt" ? "pt" : "en"); document.title = say("TuxGrid: snap layouts for KDE Plasma"); },
+import("/idiomas/vida.js?v=2").then(m => m.page(button, new URL("textos.js?v=2", document.baseURI).href, (k, say) => { speak(k === "pt" ? "pt" : "en"); document.title = say("TuxGrid: snap layouts for KDE Plasma"); },
   { cards: ".steps li, .pick, .gift", leads: "section h2", texts: "h2, h3, p:not(:has(a, button)), .steps span" })).catch(() => {});
