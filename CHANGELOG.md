@@ -2,6 +2,11 @@
 
 This project follows [semantic versioning](https://semver.org).
 
+## 0.5.4 (2027-01-01)
+
+- **Only the layout right under the pointer, or the finger, lights up.** Past the cards, upward included, the window is free again: it goes back to its size while you still hold it, and stays where you let go, such as at the very top, to be resized. The panel stays in sight in the meantime.
+- The panel comes down a little lower, so there is room above it to leave a window at the top of the screen.
+
 ## 0.5.3 (2026-12-31)
 
 - A heart in the program opens the page to support the project, for whoever wishes to. After two weeks of use it asks once, and never again.

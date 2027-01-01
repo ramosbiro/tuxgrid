@@ -141,7 +141,8 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         if (t && !w.maximizeMode) w.frameGeometry = Qt.rect(Math.round(f.x + (agarrou ? agarrou.x : .5) * (f.width - t.w)), f.y, t.w, t.h);
     }
     property var tamanhos: ({})        // o tamanho que cada janela tinha antes de encaixar
-    readonly property bool miniatura: aberto && janela !== null
+    property bool dentro: false        // o ponteiro, ou o dedo, esta em cima do painel: so ai a janela vira miniatura
+    readonly property bool miniatura: aberto && dentro && janela !== null
 
     property var celulas: ({})         // a celula em que cada janela encaixou, em fracoes da tela
     function lugar(d, c) {
@@ -579,7 +580,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
 
     function comecou(w) {
         if (!w.move || !serve(w)) return;
-        janela = w; opacidadeAntes = w.opacity; aberto = false; divisao = celula = -1; toque = false; agarrou = passo = encolhida = null;
+        janela = w; opacidadeAntes = w.opacity; aberto = dentro = false; divisao = celula = -1; toque = false; agarrou = passo = encolhida = null;
         saidaVista = null;
         inicio = Qt.point(KWin.Workspace.cursorPos.x, KWin.Workspace.cursorPos.y); origem = Qt.point(w.frameGeometry.x, w.frameGeometry.y);
         segue();
@@ -608,12 +609,15 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         } else cursor = Qt.point(p.x - g.x, p.y - g.y);
         const meio = Math.abs(cursor.x - tela.width / 2), folga = aberto ? 60 : 0;
         aberto = (mexeu || toque) && cursor.y < painel.topo + painel.height * (aberto ? 1 : .6) + folga && ((toque && !agarrou) || meio < painel.width / 2 + 40 + folga);
+        // fora do painel, para cima tambem, a janela segue solta: ele continua a vista e nada acende. Enquanto nao se sabe onde o dedo esta, vale a altura
+        const lado = cursor.x - painel.x, alto = cursor.y - painel.topo;
+        dentro = aberto && alto >= 0 && alto <= painel.height && ((toque && !agarrou) || lado >= 0 && lado <= painel.width);
         let d = -1, c = -1;
-        if (aberto) {
+        if (dentro) {
             for (let i = 0; i < desenhos.count && d < 0; i++) {
                 const um = desenhos.itemAt(i), x = cursor.x - painel.x - fila.x - um.x, y = cursor.y - painel.topo - fila.y - um.y;
-                if (x < -4 || y < -10 || x > um.width + 4 || y > um.height + 10) continue;
-                const fx = Math.min(.999, Math.max(0, x / um.width)), fy = Math.min(.999, Math.max(0, y / um.height));
+                if (x < 0 || y < 0 || x > um.width || y > um.height) continue;
+                const fx = Math.min(.999, x / um.width), fy = Math.min(.999, y / um.height);
                 d = i; c = raiz.divisoes[i].celulas.findIndex(r => fx >= r[0] && fx < r[0] + r[2] && fy >= r[1] && fy < r[1] + r[3]);
             }
         }
@@ -684,7 +688,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
     property var saidaVista: null
     function larga() {
         if (janela) janela.opacity = opacidadeAntes;
-        janela = null; aberto = false; divisao = celula = -1;
+        janela = null; aberto = dentro = false; divisao = celula = -1;
     }
     // a miniatura e um retrato: tira a foto primeiro e so depois esconde a janela (escondida, ela sairia vazia)
     onMiniaturaChanged: if (miniatura) esconde.restart(); else { esconde.stop(); if (janela) { janela.opacity = opacidadeAntes; devolve(janela); } }
@@ -699,7 +703,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         liga(w.interactiveMoveResizeFinished, () => { if (janela === w) comDedo = toque; solta(w); terminou(w); some(150); refaz.restart(); });
         liga(w.closed, () => { if (faixas.some(f => f.a === w || f.b === w || f.quatro && f.quatro.indexOf(w) >= 0)) { pegada = null; levando = false; some(150); Qt.callLater(novasFaixas); }
             if (acoes && (acoes.quatro || acoes.a.concat(acoes.b)).some(j => j.w === w)) fechaAcoes();
-            if (oferta && (oferta.postas.indexOf(w) >= 0 || opcoes.indexOf(w) >= 0)) encerra(); if (w === janela) { janela = null; aberto = false; }
+            if (oferta && (oferta.postas.indexOf(w) >= 0 || opcoes.indexOf(w) >= 0)) encerra(); if (w === janela) { janela = null; aberto = dentro = false; }
             if (puxada) { if (puxada.w === w) puxada = null; else for (const n in puxada.lados) puxada.lados[n].membros = puxada.lados[n].membros.filter(m => m.j.w !== w); }
             delete tamanhos[String(w.internalId)]; delete celulas[String(w.internalId)]; });
     }
@@ -1052,7 +1056,7 @@ QtObject {  // nao pode ser Item: a janela de dentro ficaria presa a um pai invi
         Vidro { x: painel.x; y: painel.y; width: painel.width; height: painel.height; raio: raiz.v.painel_r; forca: raiz.v.painel_v; ligado: raiz.aberto; parte: Qt.rect(raiz.tela.x + x, raiz.tela.y + y, width, height) }
         Rectangle {
             id: painel
-            readonly property real topo: 14
+            readonly property real topo: 40   // acima dele sobra lugar para deixar a janela no topo da tela
             readonly property real celulaL: Math.min(raiz.v.tamanho, (raiz.tela.width * .94 - 12) / raiz.divisoes.length - 10)
             width: raiz.divisoes.length * (celulaL + 10) - 10 + 24; height: Math.round(celulaL * .64) + 24
             anchors.horizontalCenter: parent.horizontalCenter

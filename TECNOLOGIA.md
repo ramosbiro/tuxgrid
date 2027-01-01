@@ -50,7 +50,7 @@ O programa de ajustes é separado. Ele grava só o que difere do padrão e pede 
 
 ## Números
 
-Contados neste repositório, versão 0.5.3.
+Contados neste repositório, versão 0.5.4.
 
 | O quê | Quantidade |
 |---|---|

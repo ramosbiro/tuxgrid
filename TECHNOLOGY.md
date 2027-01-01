@@ -50,7 +50,7 @@ The settings program is separate. It writes only what differs from the defaults 
 
 ## Numbers
 
-Counted in this repository, version 0.5.3.
+Counted in this repository, version 0.5.4.
 
 | What | Count |
 |---|---|
